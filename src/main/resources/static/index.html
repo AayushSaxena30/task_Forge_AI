@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkSpace Enterprise Mobile</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+    <!-- Device Frame Container -->
+    <div class="device-wrapper" id="deviceWrapper">
+        <div class="device-notch"></div>
+
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="brand-title">
+                <span>❖</span> WorkSpace <span style="font-size:0.65rem; color:var(--accent-indigo); font-weight:800; border:1px solid var(--accent-indigo); padding:1px 5px; border-radius:6px;">INDIA</span>
+            </div>
+            
+            <div class="role-switcher-container">
+                <select class="role-select" id="roleSelect" onchange="switchRole(this.value)">
+                    <option value="CEO">👑 CEO (Aarav)</option>
+                    <option value="MANAGER">💼 Manager (Priya)</option>
+                    <option value="TEAM_LEAD">⚡ Lead (Rohan)</option>
+                    <option value="EMPLOYEE">👩‍💻 Employee (Kavya)</option>
+                </select>
+
+                <button class="frame-toggle-btn" id="frameToggleBtn" onclick="toggleDeviceFrame()" title="Toggle Viewport Frame">
+                    📱
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable App Content -->
+        <main class="app-content" id="appContent">
+
+            <!-- Persona Hero Banner -->
+            <div class="role-banner" id="roleBanner">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aarav" alt="Avatar" class="user-avatar" id="userAvatar">
+                <div class="user-info">
+                    <h2 id="userName">Aarav Sharma</h2>
+                    <p id="userDesignation">Chief Executive Officer • Bengaluru Tech Park</p>
+                    <span class="role-badge ceo" id="userRoleBadge">CEO</span>
+                </div>
+            </div>
+
+            <!-- CEO DASHBOARD VIEW -->
+            <section id="viewCeo" class="dashboard-view">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Active Projects</span>
+                        <span class="stat-value" id="ceoActiveProjects">4</span>
+                        <span class="stat-sub">↑ 2 In Launch Phase</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Portfolio Budget</span>
+                        <span class="stat-value" id="ceoTotalBudget">₹19.0 Cr</span>
+                        <span class="stat-sub">Spend: ₹9.3 Cr (48%)</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Productivity</span>
+                        <span class="stat-value">94%</span>
+                        <span class="stat-sub">↑ 4.2% vs last month</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Attendance Today</span>
+                        <span class="stat-value">96.5%</span>
+                        <span class="stat-sub">11/11 Present</span>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h3 class="section-title">Company Project Portfolio</h3>
+                    <span style="font-size:0.7rem; color:var(--accent-cyan); font-weight:600;">Live SQL Sync</span>
+                </div>
+
+                <div class="project-list" id="ceoProjectList">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- MANAGER DASHBOARD VIEW -->
+            <section id="viewManager" class="dashboard-view" style="display: none;">
+                <div class="section-header">
+                    <h3 class="section-title">Managed Projects</h3>
+                    <button class="btn-primary" onclick="openAiBuilderModal()">
+                        <span>🤖 AI Team Builder</span>
+                    </button>
+                </div>
+
+                <div class="project-list" id="managerProjectList">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- TEAM LEAD DASHBOARD VIEW -->
+            <section id="viewTeamLead" class="dashboard-view" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Team Members</span>
+                        <span class="stat-value">6 Active</span>
+                        <span class="stat-sub">100% Available</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Sprint Completion</span>
+                        <span class="stat-value">78%</span>
+                        <span class="stat-sub">3 Days Remaining</span>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h3 class="section-title">Team Tasks & Reviews</h3>
+                </div>
+
+                <div id="teamLeadTaskList">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- EMPLOYEE DASHBOARD VIEW -->
+            <section id="viewEmployee" class="dashboard-view" style="display: none;">
+                
+                <!-- Attendance Widget -->
+                <div class="attendance-card">
+                    <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">
+                        Daily Attendance Manager
+                    </div>
+
+                    <button class="clock-btn in" id="clockBtn" onclick="handleClockToggle()">
+                        ⏱ CLOCK IN TODAY
+                    </button>
+
+                    <div class="attendance-meta">
+                        <span>📍 Prestige Tech Park, Bengaluru</span>
+                        <span>•</span>
+                        <span id="biometricTag" style="color:var(--accent-emerald);">Biometric Verified ✓</span>
+                    </div>
+                </div>
+
+                <!-- Daily Tasks Section -->
+                <div class="section-header">
+                    <h3 class="section-title">My Daily Tasks</h3>
+                    <span style="font-size:0.7rem; color:var(--text-secondary);" id="taskCountLabel">3 Assigned</span>
+                </div>
+
+                <div id="employeeTaskList">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- AI TEAM BUILDER MODAL -->
+        <div class="modal-overlay" id="aiModal">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h3 class="modal-title">
+                        <span>🤖</span> Smart AI Team Recommender
+                    </h3>
+                    <button class="btn-close" onclick="closeAiBuilderModal()">✕</button>
+                </div>
+
+                <form id="aiTeamForm" onsubmit="handleAiRecommend(event)">
+                    <div class="form-group">
+                        <label class="form-label">Project Title</label>
+                        <input type="text" id="aiProjectTitle" class="form-input" placeholder="e.g. BharatPay UPI Credit V2" required value="Zomato Express Logistics AI">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Domain / Industry</label>
+                        <select id="aiDomain" class="form-select">
+                            <option value="FinTech">FinTech & Payments</option>
+                            <option value="Logistics" selected>Logistics & Supply Chain</option>
+                            <option value="HealthTech">HealthTech & AI</option>
+                            <option value="SaaS">Enterprise SaaS</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Project Budget (in Rupees ₹)</label>
+                        <input type="number" id="aiBudget" class="form-input" value="5000000" placeholder="e.g. 5000000 (₹50 Lakhs)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Required Tech Stack (Tap to select)</label>
+                        <div class="tag-selector" id="techStackTags">
+                            <span class="tag-chip selected" onclick="toggleTag(this)">React Native</span>
+                            <span class="tag-chip selected" onclick="toggleTag(this)">Java</span>
+                            <span class="tag-chip selected" onclick="toggleTag(this)">Spring Boot</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">Python</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">PyTorch</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">Flutter</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">AWS</span>
+                            <span class="tag-chip selected" onclick="toggleTag(this)">Figma</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width:100%; padding:12px; margin-top:12px; justify-content:center;">
+                        <span>✨ Generate AI Recommended Team</span>
+                    </button>
+                </form>
+
+                <!-- AI Output Results Box -->
+                <div id="aiOutputResults" style="display: none; margin-top: 16px;">
+                    <div style="font-size:0.8rem; color:var(--accent-cyan); margin-bottom:8px; font-weight:600;" id="aiMatchReasoning"></div>
+                    <div id="candidateList"></div>
+
+                    <button class="btn-primary" style="width:100%; padding:12px; margin-top:12px; justify-content:center; background:linear-gradient(135deg, var(--accent-emerald), #059669);" onclick="confirmAndDeployTeam()">
+                        <span>🚀 Auto-Assemble & Deploy Team to SQL DB</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a class="nav-item active" id="navDashboard" onclick="switchNavTab('dashboard')">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-item" id="navProjects" onclick="switchNavTab('projects')">
+                <span class="nav-icon">🚀</span>
+                <span>Projects</span>
+            </a>
+            <a class="nav-item" id="navAi" onclick="openAiBuilderModal()">
+                <span class="nav-icon">🤖</span>
+                <span>AI Builder</span>
+            </a>
+            <a class="nav-item" id="navTasks" onclick="switchNavTab('tasks')">
+                <span class="nav-icon">📋</span>
+                <span>Tasks</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
