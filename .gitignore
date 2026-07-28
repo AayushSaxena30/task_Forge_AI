@@ -1,13 +1,10 @@
-# Maven target folder
 /target/
 *.class
 
-# Persistent H2 database local files
 /data/*.mv.db
 /data/*.trace.db
 /data/*.lock.db
 
-# IDE & Editor files
 .idea/
 *.iml
 .vscode/
@@ -15,6 +12,5 @@
 .project/
 .classpath/
 
-# OS generated files
 .DS_Store
 Thumbs.db

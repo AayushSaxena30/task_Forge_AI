@@ -14,10 +14,13 @@ public class CandidateMatch {
     private Integer bandwidth;
     private Double rating;
     private String suggestedRole;
+    private String currentProjectTitle;
+    private String availableFromDate;
+    private String availabilityStatus;
 
     public CandidateMatch() {}
 
-    public CandidateMatch(Long id, String name, String designation, String department, String location, String avatarUrl, Integer matchScore, List<String> matchedSkills, Integer bandwidth, Double rating, String suggestedRole) {
+    public CandidateMatch(Long id, String name, String designation, String department, String location, String avatarUrl, Integer matchScore, List<String> matchedSkills, Integer bandwidth, Double rating, String suggestedRole, String currentProjectTitle, String availableFromDate, String availabilityStatus) {
         this.id = id;
         this.name = name;
         this.designation = designation;
@@ -29,6 +32,9 @@ public class CandidateMatch {
         this.bandwidth = bandwidth;
         this.rating = rating;
         this.suggestedRole = suggestedRole;
+        this.currentProjectTitle = currentProjectTitle;
+        this.availableFromDate = availableFromDate;
+        this.availabilityStatus = availabilityStatus;
     }
 
     public Long getId() { return id; }
@@ -63,4 +69,13 @@ public class CandidateMatch {
 
     public String getSuggestedRole() { return suggestedRole; }
     public void setSuggestedRole(String suggestedRole) { this.suggestedRole = suggestedRole; }
+
+    public String getCurrentProjectTitle() { return currentProjectTitle; }
+    public void setCurrentProjectTitle(String currentProjectTitle) { this.currentProjectTitle = currentProjectTitle; }
+
+    public String getAvailableFromDate() { return availableFromDate; }
+    public void setAvailableFromDate(String availableFromDate) { this.availableFromDate = availableFromDate; }
+
+    public String getAvailabilityStatus() { return availabilityStatus; }
+    public void setAvailabilityStatus(String availabilityStatus) { this.availabilityStatus = availabilityStatus; }
 }

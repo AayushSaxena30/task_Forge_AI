@@ -23,8 +23,8 @@ public class Attendance {
     private LocalTime clockInTime;
     private LocalTime clockOutTime;
 
-    private String location; // e.g., "Prestige Tech Park, Bengaluru"
-    private String status; // PRESENT, WORK_FROM_HOME, ON_LEAVE, CLOCKED_IN
+    private String location; 
+    private String status; 
     private Double hoursWorked;
 
     public Attendance() {

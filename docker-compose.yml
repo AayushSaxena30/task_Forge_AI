@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  taskforge-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskforge_enterprise_platform
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:h2:file:./data/taskforgedb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/api/dashboard/ceo-stats"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

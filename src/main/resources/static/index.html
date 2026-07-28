@@ -3,242 +3,780 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WorkSpace Enterprise Mobile</title>
+    <title>taskForge Enterprise Platform - AI Resource & Project Allocation</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body class="dark-theme">
 
-    <!-- Device Frame Container -->
-    <div class="device-wrapper" id="deviceWrapper">
-        <div class="device-notch"></div>
+    <!-- MANDATORY ROLE LOGIN GATEWAY MODAL (SHOWN ON PAGE LOAD) -->
+    <div class="login-gateway-overlay" id="loginGatewayModal">
+        <div class="login-gateway-card">
+            <div class="login-brand-header">
+                <div class="brand-logo-large">❖</div>
+                <h2>taskForge Enterprise Platform</h2>
+                <p>Select your Corporate Persona & Role to authenticate and gain secure dashboard access</p>
+            </div>
 
+            <div class="role-selection-grid">
+                <div class="role-card-option" onclick="selectRoleOption('CEO', this)">
+                    <div class="role-icon">👑</div>
+                    <div class="role-card-info">
+                        <h4>Aarav Sharma</h4>
+                        <span class="role-badge ceo">CEO</span>
+                        <p>Executive Overview, Portfolio Budget, Attendance Stats</p>
+                    </div>
+                </div>
+                <div class="role-card-option selected" onclick="selectRoleOption('MANAGER', this)">
+                    <div class="role-icon">💼</div>
+                    <div class="role-card-info">
+                        <h4>Priya Nair</h4>
+                        <span class="role-badge manager">MANAGER</span>
+                        <p>Teams Handled, Project Stages, Join Request Approvals</p>
+                    </div>
+                </div>
+                <div class="role-card-option" onclick="selectRoleOption('TEAM_LEAD', this)">
+                    <div class="role-icon">⚡</div>
+                    <div class="role-card-info">
+                        <h4>Rohan Verma</h4>
+                        <span class="role-badge lead">TEAM LEAD</span>
+                        <p>Assigned Projects, Sprint Execution, Member Roster</p>
+                    </div>
+                </div>
+                <div class="role-card-option" onclick="selectRoleOption('EMPLOYEE', this)">
+                    <div class="role-icon">👩‍💻</div>
+                    <div class="role-card-info">
+                        <h4>Kavya Patel</h4>
+                        <span class="role-badge employee">EMPLOYEE</span>
+                        <p>My Profile, Tech Stack, Attendance Log, Join Requests</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary login-btn-full" onclick="authenticateAndEnter()">
+                🔑 Unlock & Access Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Application Shell (Locked until Authenticated) -->
+    <div class="app-shell" id="appShell" style="display: none;">
+        
         <!-- App Header -->
         <header class="app-header">
-            <div class="brand-title">
-                <span>❖</span> WorkSpace <span style="font-size:0.65rem; color:var(--accent-indigo); font-weight:800; border:1px solid var(--accent-indigo); padding:1px 5px; border-radius:6px;">INDIA</span>
+            <div class="brand-container">
+                <div class="brand-logo">❖</div>
+                <div class="brand-text">
+                    <span class="brand-name">taskForge</span>
+                    <span class="brand-tag">ENTERPRISE AI PLATFORM</span>
+                </div>
             </div>
-            
-            <div class="role-switcher-container">
-                <select class="role-select" id="roleSelect" onchange="switchRole(this.value)">
-                    <option value="CEO">👑 CEO (Aarav)</option>
-                    <option value="MANAGER">💼 Manager (Priya)</option>
-                    <option value="TEAM_LEAD">⚡ Lead (Rohan)</option>
-                    <option value="EMPLOYEE">👩‍💻 Employee (Kavya)</option>
-                </select>
 
-                <button class="frame-toggle-btn" id="frameToggleBtn" onclick="toggleDeviceFrame()" title="Toggle Viewport Frame">
-                    📱
+            <!-- Global Action Toolbar -->
+            <div class="header-actions">
+                <div class="export-btn-group" style="margin-right: 4px;">
+                    <button class="btn-export-excel" onclick="API.exportReport('roster/excel', 'staff_roster.xlsx')" title="Export Full Staff Roster Excel">
+                        📊 Export Excel
+                    </button>
+                    <button class="btn-export-pdf" onclick="API.exportReport('roster/pdf', 'staff_roster.pdf')" title="Export Full Staff Roster PDF">
+                        📄 Export PDF
+                    </button>
+                </div>
+                <button class="action-pill-btn primary" onclick="openNewProjectModal()" title="Add New Company Project">
+                    <span>➕ Add Project</span>
+                </button>
+                <button class="action-pill-btn ai" onclick="openAiBuilderModal()" title="AI Team Builder Recommender">
+                    <span>🤖 AI Recommender</span>
+                </button>
+                <button class="action-pill-btn copilot" onclick="toggleAiCopilotDrawer()" title="AI Project Copilot Assistant">
+                    <span>✨ AI Copilot</span>
+                </button>
+                <button class="action-pill-btn video" onclick="launchVideoConferenceRoom()" title="Launch Virtual Video Call">
+                    <span>📹 Video Room</span>
+                </button>
+                <button class="icon-circle-btn" onclick="toggleEmailDrawer()" title="Internal Email Messages">
+                    ✉️ <span class="badge-dot" id="emailBadge"></span>
+                </button>
+                <button class="icon-circle-btn" onclick="toggleNotificationsDropdown()" title="System Notifications">
+                    🔔 <span class="badge-count" id="notifBadgeCount">2</span>
+                </button>
+
+                <!-- Switch Role Lock Button -->
+                <button class="btn-secondary" style="font-size:0.75rem; padding:6px 12px;" onclick="openRoleGate()">
+                    🔒 Switch Role
                 </button>
             </div>
         </header>
 
-        <!-- Main Scrollable App Content -->
-        <main class="app-content" id="appContent">
+        <!-- Main Scrollable Content Area -->
+        <main class="main-content" id="mainContent">
 
-            <!-- Persona Hero Banner -->
-            <div class="role-banner" id="roleBanner">
-                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aarav" alt="Avatar" class="user-avatar" id="userAvatar">
-                <div class="user-info">
-                    <h2 id="userName">Aarav Sharma</h2>
-                    <p id="userDesignation">Chief Executive Officer • Bengaluru Tech Park</p>
-                    <span class="role-badge ceo" id="userRoleBadge">CEO</span>
+            <!-- Authenticated Persona Banner -->
+            <div class="persona-hero" id="personaBanner">
+                <div class="persona-left">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Priya" alt="Avatar" class="persona-avatar" id="userAvatar">
+                    <div class="persona-details">
+                        <div class="persona-title-row">
+                            <h2 id="userName">Priya Nair</h2>
+                            <span class="role-badge manager" id="userRoleBadge">MANAGER</span>
+                        </div>
+                        <p id="userDesignation">Engineering Manager • Bengaluru Tech Park</p>
+                        <div class="persona-meta" id="personaMetaRow">
+                            <span>📧 priya.nair@company.in</span>
+                            <span>•</span>
+                            <span>📞 +91 98765 00002</span>
+                            <span>•</span>
+                            <span class="status-indicator onsite" id="personaAttendanceTag">🟢 Onsite Today</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="persona-right">
+                    <button class="btn-secondary" onclick="openNewProjectModal()">+ Launch Project</button>
+                    <button class="btn-primary" onclick="openAiBuilderModal()">🤖 AI Team Builder</button>
                 </div>
             </div>
 
             <!-- CEO DASHBOARD VIEW -->
-            <section id="viewCeo" class="dashboard-view">
+            <section id="viewCeo" class="dashboard-view" style="display: none;">
+                <div class="section-title-row">
+                    <h3 class="section-heading">👑 Executive CEO Control Center</h3>
+                    <span class="sub-heading">Real-Time Enterprise Resource, Financial & Project Intelligence</span>
+                </div>
+
+                <!-- Executive Metrics Row (Interactive Clickable Stat Blocks) -->
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-label">Active Projects</span>
-                        <span class="stat-value" id="ceoActiveProjects">4</span>
-                        <span class="stat-sub">↑ 2 In Launch Phase</span>
+                    <div class="stat-card clickable" onclick="inspectRunningProjects()">
+                        <div class="stat-icon-wrapper blue">🚀</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Running Projects</span>
+                            <span class="stat-value" id="ceoActiveProjects">3</span>
+                            <span class="stat-sub positive">👆 Click to inspect active projects</span>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Portfolio Budget</span>
-                        <span class="stat-value" id="ceoTotalBudget">₹19.0 Cr</span>
-                        <span class="stat-sub">Spend: ₹9.3 Cr (48%)</span>
+                    <div class="stat-card clickable" onclick="inspectUpcomingProjects()">
+                        <div class="stat-icon-wrapper purple">📅</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Upcoming Projects</span>
+                            <span class="stat-value" id="ceoUpcomingProjects">2</span>
+                            <span class="stat-sub neutral">👆 Click to inspect pipeline</span>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Productivity</span>
-                        <span class="stat-value">94%</span>
-                        <span class="stat-sub">↑ 4.2% vs last month</span>
+                    <div class="stat-card clickable" onclick="inspectBudgetDistribution()">
+                        <div class="stat-icon-wrapper emerald">💰</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Portfolio Budget</span>
+                            <span class="stat-value" id="ceoTotalBudget">₹2.85 Cr</span>
+                            <span class="stat-sub positive" id="ceoTotalSpent">👆 Click for budget breakdown</span>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Attendance Today</span>
-                        <span class="stat-value">96.5%</span>
-                        <span class="stat-sub">11/11 Present</span>
+                    <div class="stat-card clickable" onclick="inspectWorkforceProductivity()">
+                        <div class="stat-icon-wrapper cyan">⚡</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Workforce Productivity</span>
+                            <span class="stat-value">94.5%</span>
+                            <span class="stat-sub positive">👆 Click for team output stats</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="section-header">
-                    <h3 class="section-title">Company Project Portfolio</h3>
-                    <span style="font-size:0.7rem; color:var(--accent-cyan); font-weight:600;">Live SQL Sync</span>
+                <!-- Live Attendance Overview Card (Interactive Clickable Blocks) -->
+                <div class="attendance-summary-card">
+                    <div class="card-header">
+                        <h4>🏢 Company Workforce Attendance Overview Today (Click Block to View People Details)</h4>
+                        <span class="badge-live">LIVE SYNC</span>
+                    </div>
+                    <div class="attendance-counters">
+                        <div class="att-box onsite clickable" onclick="inspectAttendanceRoster('ONSITE')">
+                            <span class="att-count" id="ceoOnsiteCount">15</span>
+                            <span class="att-label">🟢 Onsite Office</span>
+                            <span class="click-hint-badge">👆 View 15 People</span>
+                        </div>
+                        <div class="att-box wfh clickable" onclick="inspectAttendanceRoster('WFH')">
+                            <span class="att-count" id="ceoWfhCount">8</span>
+                            <span class="att-label">🔵 Work From Home (WFH)</span>
+                            <span class="click-hint-badge">👆 View 8 People</span>
+                        </div>
+                        <div class="att-box leave clickable" onclick="inspectAttendanceRoster('ON_LEAVE')">
+                            <span class="att-count" id="ceoLeaveCount">2</span>
+                            <span class="att-label">🟠 On Leave</span>
+                            <span class="click-hint-badge">👆 View 2 People</span>
+                        </div>
+                        <div class="att-box total clickable" onclick="inspectAttendanceRoster('ALL')">
+                            <span class="att-count" id="ceoTotalEmployees">25</span>
+                            <span class="att-label">Total Roster</span>
+                            <span class="click-hint-badge">👆 View All 25</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="project-list" id="ceoProjectList">
-                    <!-- Loaded dynamically via JS -->
+                <!-- Running & Upcoming Projects Catalog -->
+                <div class="catalog-section">
+                    <div class="section-title-row">
+                        <h4>🚀 All Running & Upcoming Projects (Click Card for Details & Client Info)</h4>
+                        <button class="btn-small" onclick="openNewProjectModal()">+ Add Project</button>
+                    </div>
+                    <div class="project-grid" id="ceoProjectGrid">
+                        <!-- Loaded dynamically -->
+                    </div>
                 </div>
             </section>
 
             <!-- MANAGER DASHBOARD VIEW -->
             <section id="viewManager" class="dashboard-view" style="display: none;">
-                <div class="section-header">
-                    <h3 class="section-title">Managed Projects</h3>
-                    <button class="btn-primary" onclick="openAiBuilderModal()">
-                        <span>🤖 AI Team Builder</span>
-                    </button>
+                <div class="section-title-row">
+                    <h3 class="section-heading">💼 Engineering Manager Operations</h3>
+                    <span class="sub-heading">Project Levels, Team Allocation, & Pending Join Requests</span>
                 </div>
 
-                <div class="project-list" id="managerProjectList">
-                    <!-- Loaded dynamically -->
+                <div class="stats-grid">
+                    <div class="stat-card clickable" onclick="inspectTeamsHandled()">
+                        <div class="stat-icon-wrapper blue">👥</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Teams Handled</span>
+                            <span class="stat-value" id="managerTeamsHandled">5 Active Teams</span>
+                            <span class="stat-sub positive">👆 Click to inspect team details</span>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable" onclick="scrollToJoinRequests()">
+                        <div class="stat-icon-wrapper purple">📥</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Pending Join Requests</span>
+                            <span class="stat-value" id="managerPendingRequests">3 Requests</span>
+                            <span class="stat-sub warning">👆 Click to review requests</span>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable" onclick="openAiBuilderModal()">
+                        <div class="stat-icon-wrapper emerald">🤖</div>
+                        <div class="stat-info">
+                            <span class="stat-label">AI Team Matching</span>
+                            <span class="stat-value">Active</span>
+                            <span class="stat-sub positive">👆 Click to launch AI engine</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Join Project Requests Queue -->
+                <div class="card-section" id="joinRequestsSection">
+                    <div class="card-header">
+                        <h4>📥 Employee "Request to Join Project" Applications</h4>
+                        <span class="sub-tag">Review & Approve Talent</span>
+                    </div>
+                    <div class="table-responsive" id="joinRequestsTableWrapper">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Managed Projects with Level & Team Details -->
+                <div class="catalog-section">
+                    <div class="section-title-row">
+                        <h4>🛠 Managed Projects & Team Breakdown (Click Card for Details)</h4>
+                        <div class="btn-group">
+                            <button class="btn-secondary" onclick="openNewProjectModal()">+ Add Project</button>
+                            <button class="btn-primary" onclick="openAiBuilderModal()">🤖 AI Team Builder</button>
+                        </div>
+                    </div>
+                    <div class="project-grid" id="managerProjectGrid">
+                        <!-- Loaded dynamically -->
+                    </div>
                 </div>
             </section>
 
             <!-- TEAM LEAD DASHBOARD VIEW -->
             <section id="viewTeamLead" class="dashboard-view" style="display: none;">
+                <div class="section-title-row">
+                    <h3 class="section-heading">⚡ Team Lead Execution Dashboard</h3>
+                    <span class="sub-heading">Assigned Projects, Sprint Progress, & Team Attendance</span>
+                </div>
+
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <span class="stat-label">Team Members</span>
-                        <span class="stat-value">6 Active</span>
-                        <span class="stat-sub">100% Available</span>
+                        <div class="stat-icon-wrapper emerald">🎯</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Sprint Target</span>
+                            <span class="stat-value">78% Done</span>
+                            <span class="stat-sub">3 Days Remaining in Sprint</span>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Sprint Completion</span>
-                        <span class="stat-value">78%</span>
-                        <span class="stat-sub">3 Days Remaining</span>
+                    <div class="stat-card clickable" onclick="inspectAttendanceRoster('ALL')">
+                        <div class="stat-icon-wrapper blue">👨‍💻</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Team Members</span>
+                            <span class="stat-value" id="leadTeamMemberCount">25 Engineers</span>
+                            <span class="stat-sub positive">👆 Click to view roster</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="section-header">
-                    <h3 class="section-title">Team Tasks & Reviews</h3>
+                <!-- Assigned Projects & Details -->
+                <div class="card-section">
+                    <div class="card-header">
+                        <h4>🚀 Projects Handled by Lead (Click Card to View Details)</h4>
+                    </div>
+                    <div class="project-grid" id="leadProjectGrid">
+                        <!-- Loaded dynamically -->
+                    </div>
                 </div>
 
-                <div id="teamLeadTaskList">
-                    <!-- Loaded dynamically -->
+                <!-- Team Roster & Live Attendance -->
+                <div class="card-section" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h4>👥 Team Roster & Attendance Status</h4>
+                    </div>
+                    <div class="team-roster-grid" id="leadTeamRoster">
+                        <!-- Loaded dynamically -->
+                    </div>
                 </div>
             </section>
 
             <!-- EMPLOYEE DASHBOARD VIEW -->
             <section id="viewEmployee" class="dashboard-view" style="display: none;">
-                
-                <!-- Attendance Widget -->
-                <div class="attendance-card">
-                    <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">
-                        Daily Attendance Manager
-                    </div>
-
-                    <button class="clock-btn in" id="clockBtn" onclick="handleClockToggle()">
-                        ⏱ CLOCK IN TODAY
-                    </button>
-
-                    <div class="attendance-meta">
-                        <span>📍 Prestige Tech Park, Bengaluru</span>
-                        <span>•</span>
-                        <span id="biometricTag" style="color:var(--accent-emerald);">Biometric Verified ✓</span>
-                    </div>
+                <div class="section-title-row">
+                    <h3 class="section-heading">👩‍💻 Employee Hub & Personal Profile</h3>
+                    <span class="sub-heading">My Tech Stack, Attendance Log, Tasks, & Project Requests</span>
                 </div>
 
-                <!-- Daily Tasks Section -->
-                <div class="section-header">
-                    <h3 class="section-title">My Daily Tasks</h3>
-                    <span style="font-size:0.7rem; color:var(--text-secondary);" id="taskCountLabel">3 Assigned</span>
-                </div>
+                <div class="employee-layout-grid">
+                    
+                    <!-- Left: Profile & Attendance Card -->
+                    <div class="profile-card-large">
+                        <div class="profile-header-gradient">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Kavya" alt="Avatar" class="profile-avatar-xl" id="empProfileAvatar">
+                            <h3 id="empProfileName">Kavya Patel</h3>
+                            <span class="designation-tag" id="empProfileDesignation">Senior Frontend Engineer</span>
+                        </div>
+                        
+                        <div class="profile-body">
+                            <div class="profile-info-row">
+                                <span class="info-label">📧 Email:</span>
+                                <span class="info-val" id="empProfileEmail">kavya.patel@company.in</span>
+                            </div>
+                            <div class="profile-info-row">
+                                <span class="info-label">📞 Phone:</span>
+                                <span class="info-val" id="empProfilePhone">+91 98765 00006</span>
+                            </div>
+                            <div class="profile-info-row">
+                                <span class="info-label">📍 Location:</span>
+                                <span class="info-val" id="empProfileLocation">Prestige Tech Park, Bengaluru</span>
+                            </div>
+                            <div class="profile-info-row">
+                                <span class="info-label">⭐ Rating:</span>
+                                <span class="info-val">4.6 / 5.0</span>
+                            </div>
 
-                <div id="employeeTaskList">
-                    <!-- Loaded dynamically -->
+                            <div class="tech-stack-container">
+                                <label class="info-label">🛠 Tech Stack & Skills:</label>
+                                <div class="skills-tags-row" id="empProfileSkills">
+                                    <span class="skill-tag">React Native</span>
+                                    <span class="skill-tag">React</span>
+                                    <span class="skill-tag">TypeScript</span>
+                                    <span class="skill-tag">Redux</span>
+                                </div>
+                            </div>
+
+                            <!-- Attendance Toggle Selector -->
+                            <div class="attendance-control-card">
+                                <h5>⏱ Attendance Logger Today</h5>
+                                <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:10px;">Select your work mode for today:</p>
+                                <div class="att-status-buttons">
+                                    <button class="att-btn onsite active" onclick="setEmployeeAttendance('ONSITE')">🟢 Onsite Office</button>
+                                    <button class="att-btn wfh" onclick="setEmployeeAttendance('WORK_FROM_HOME')">🔵 WFH</button>
+                                    <button class="att-btn leave" onclick="setEmployeeAttendance('ON_LEAVE')">🟠 On Leave</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Assigned Tasks & Project Join Launcher -->
+                    <div class="employee-tasks-column">
+                        <div class="card-section">
+                            <div class="card-header">
+                                <h4>📋 My Assigned Tasks</h4>
+                                <span class="badge-count">3</span>
+                            </div>
+                            <div class="task-list-vertical" id="employeeTaskList">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <div class="card-section" style="margin-top:20px;">
+                            <div class="card-header">
+                                <h4>🙋 Request to Join a Company Project</h4>
+                            </div>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">
+                                Want to work on next-gen AI or FinTech projects? Submit a request to the Project Manager!
+                            </p>
+                            <button class="btn-primary" style="width:100%; justify-content:center;" onclick="openJoinProjectModal()">
+                                🚀 Send Project Join Request
+                            </button>
+                        </div>
+                    </div>
+
                 </div>
             </section>
 
         </main>
+    </div>
 
-        <!-- AI TEAM BUILDER MODAL -->
-        <div class="modal-overlay" id="aiModal">
-            <div class="modal-container">
-                <div class="modal-header">
-                    <h3 class="modal-title">
-                        <span>🤖</span> Smart AI Team Recommender
-                    </h3>
-                    <button class="btn-close" onclick="closeAiBuilderModal()">✕</button>
+    <!-- MODAL: STAT BLOCK INSPECTION (FOR RUNNING PROJECTS, UPCOMING, BUDGET & ATTENDANCE ROSTERS) -->
+    <div class="modal-overlay" id="statInspectionModal" style="display: none;">
+        <div class="modal-card large">
+            <div class="modal-header">
+                <h3 id="statModalTitle">📊 Intelligence Metric Inspection</h3>
+                <button class="btn-close" onclick="closeStatInspectionModal()">✕</button>
+            </div>
+            
+            <div id="statModalBody" class="stat-inspection-body">
+                <!-- Dynamically injected inspection views -->
+            </div>
+
+            <div class="modal-actions" style="margin-top:20px; border-top:1px solid var(--border-color); padding-top:14px;">
+                <button class="btn-secondary" onclick="closeStatInspectionModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INTERACTIVE PROJECT DETAIL & CLIENT OVERVIEW (ON CLICK) -->
+    <div class="modal-overlay" id="projectDetailModal" style="display: none;">
+        <div class="modal-card large">
+            <div class="modal-header">
+                <h3 id="pdTitle">Project Details & Client Intelligence</h3>
+                <button class="btn-close" onclick="closeProjectDetailModal()">✕</button>
+            </div>
+            
+            <div class="project-detail-body">
+                <div class="detail-cover-header">
+                    <img id="pdCoverImg" src="" class="detail-cover-img" alt="Cover">
+                    <div class="detail-header-overlay">
+                        <span class="role-badge manager" id="pdDomain">FinTech</span>
+                        <span class="role-badge employee" id="pdStatus">ON_TRACK</span>
+                    </div>
                 </div>
 
-                <form id="aiTeamForm" onsubmit="handleAiRecommend(event)">
-                    <div class="form-group">
-                        <label class="form-label">Project Title</label>
-                        <input type="text" id="aiProjectTitle" class="form-input" placeholder="e.g. BharatPay UPI Credit V2" required value="Zomato Express Logistics AI">
-                    </div>
+                <div class="detail-content-grid" style="margin-top:16px;">
+                    <!-- Left: Description & Client Info -->
+                    <div>
+                        <h4 style="font-size:1.1rem; margin-bottom:8px;">📌 About Project</h4>
+                        <p id="pdDescription" style="font-size:0.85rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px;"></p>
 
-                    <div class="form-group">
-                        <label class="form-label">Domain / Industry</label>
-                        <select id="aiDomain" class="form-select">
-                            <option value="FinTech">FinTech & Payments</option>
-                            <option value="Logistics" selected>Logistics & Supply Chain</option>
-                            <option value="HealthTech">HealthTech & AI</option>
-                            <option value="SaaS">Enterprise SaaS</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Project Budget (in Rupees ₹)</label>
-                        <input type="number" id="aiBudget" class="form-input" value="5000000" placeholder="e.g. 5000000 (₹50 Lakhs)">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Required Tech Stack (Tap to select)</label>
-                        <div class="tag-selector" id="techStackTags">
-                            <span class="tag-chip selected" onclick="toggleTag(this)">React Native</span>
-                            <span class="tag-chip selected" onclick="toggleTag(this)">Java</span>
-                            <span class="tag-chip selected" onclick="toggleTag(this)">Spring Boot</span>
-                            <span class="tag-chip" onclick="toggleTag(this)">Python</span>
-                            <span class="tag-chip" onclick="toggleTag(this)">PyTorch</span>
-                            <span class="tag-chip" onclick="toggleTag(this)">Flutter</span>
-                            <span class="tag-chip" onclick="toggleTag(this)">AWS</span>
-                            <span class="tag-chip selected" onclick="toggleTag(this)">Figma</span>
+                        <!-- Client Information Box -->
+                        <div class="client-info-box">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                <span style="font-size:1.2rem;">🏢</span>
+                                <div>
+                                    <div style="font-size:0.7rem; color:var(--accent-cyan); text-transform:uppercase; font-weight:800;">Enterprise Client</div>
+                                    <h5 id="pdClientName" style="font-size:1rem; font-weight:700;">NPCI - National Payments Corporation</h5>
+                                </div>
+                            </div>
+                            <p id="pdClientDescription" style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;"></p>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary" style="width:100%; padding:12px; margin-top:12px; justify-content:center;">
-                        <span>✨ Generate AI Recommended Team</span>
-                    </button>
-                </form>
+                    <!-- Right: Progress %, Days Remaining, & Assigned Team Members -->
+                    <div>
+                        <!-- Completion & Timeline Meter -->
+                        <div class="progress-meter-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                <span style="font-size:0.8rem; font-weight:700;">Project Progress</span>
+                                <span style="font-size:0.85rem; font-weight:800; color:var(--accent-emerald);" id="pdCompletionText">68% Completed</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="pdProgressBar" style="width: 68%;"></div>
+                            </div>
 
-                <!-- AI Output Results Box -->
-                <div id="aiOutputResults" style="display: none; margin-top: 16px;">
-                    <div style="font-size:0.8rem; color:var(--accent-cyan); margin-bottom:8px; font-weight:600;" id="aiMatchReasoning"></div>
-                    <div id="candidateList"></div>
+                            <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:0.75rem; color:var(--text-secondary);">
+                                <span>⏳ <strong>Time Remaining:</strong> <span style="color:var(--accent-cyan);" id="pdDaysRemaining">120 Days Remaining</span></span>
+                                <span>📍 Stage: <strong id="pdLevel">Level 2</strong></span>
+                            </div>
+                        </div>
 
-                    <button class="btn-primary" style="width:100%; padding:12px; margin-top:12px; justify-content:center; background:linear-gradient(135deg, var(--accent-emerald), #059669);" onclick="confirmAndDeployTeam()">
-                        <span>🚀 Auto-Assemble & Deploy Team to SQL DB</span>
-                    </button>
+                        <!-- Assigned Team Members -->
+                        <div style="margin-top:16px;">
+                            <h5 style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">👥 Assigned Team Members</h5>
+                            <div class="assigned-team-roster" id="pdTeamRoster">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions" style="margin-top:20px; border-top:1px solid var(--border-color); padding-top:16px;">
+                    <button class="btn-secondary" onclick="closeProjectDetailModal()">Close</button>
+                    <button class="btn-primary" onclick="closeProjectDetailModal(); openJoinProjectModal();">🙋 Send Join Request for this Project</button>
                 </div>
             </div>
         </div>
-
-        <!-- Mobile Bottom Navigation -->
-        <nav class="bottom-nav">
-            <a class="nav-item active" id="navDashboard" onclick="switchNavTab('dashboard')">
-                <span class="nav-icon">📊</span>
-                <span>Dashboard</span>
-            </a>
-            <a class="nav-item" id="navProjects" onclick="switchNavTab('projects')">
-                <span class="nav-icon">🚀</span>
-                <span>Projects</span>
-            </a>
-            <a class="nav-item" id="navAi" onclick="openAiBuilderModal()">
-                <span class="nav-icon">🤖</span>
-                <span>AI Builder</span>
-            </a>
-            <a class="nav-item" id="navTasks" onclick="switchNavTab('tasks')">
-                <span class="nav-icon">📋</span>
-                <span>Tasks</span>
-            </a>
-        </nav>
     </div>
 
-    <!-- Application Script -->
+    <!-- MODAL: ADD NEW PROJECT -->
+    <div class="modal-overlay" id="newProjectModal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>➕ Create New Company Project</h3>
+                <button class="btn-close" onclick="closeNewProjectModal()">✕</button>
+            </div>
+            <form id="newProjectForm" onsubmit="handleCreateNewProject(event)">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Project Title *</label>
+                        <input type="text" id="npTitle" class="form-input" placeholder="e.g. Zomato Autonomous AI Drone Fleet" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Description *</label>
+                        <textarea id="npDescription" class="form-input" rows="3" placeholder="Describe project goals and scope..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Client Name *</label>
+                        <input type="text" id="npClientName" class="form-input" placeholder="e.g. NPCI / Zomato India" value="NPCI - National Payments Corp" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Domain / Industry *</label>
+                        <select id="npDomain" class="form-select">
+                            <option value="FinTech">FinTech & Payments</option>
+                            <option value="Logistics">Logistics & Supply Chain</option>
+                            <option value="HealthTech">HealthTech & Diagnostics</option>
+                            <option value="EdTech">EdTech & Smart Learning</option>
+                            <option value="AI & Robotics">AI & Robotics</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Client Description</label>
+                        <input type="text" id="npClientDesc" class="form-input" value="Leading corporate enterprise driving digital innovation." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget (in Rupees ₹) *</label>
+                        <input type="number" id="npBudget" class="form-input" value="6500000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Project Stage / Level *</label>
+                        <select id="npLevel" class="form-select">
+                            <option value="Level 1: Inception & Architecture">Level 1: Inception & Architecture</option>
+                            <option value="Level 2: Active Development" selected>Level 2: Active Development</option>
+                            <option value="Level 3: Testing & QA">Level 3: Testing & QA</option>
+                            <option value="Level 4: Production Deployment">Level 4: Production Deployment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Project Launch Type *</label>
+                        <select id="npUpcoming" class="form-select">
+                            <option value="false" selected>Running Project (Active)</option>
+                            <option value="true">Upcoming Project (Pipeline)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Days Remaining to Complete</label>
+                        <input type="number" id="npDaysRemaining" class="form-input" value="120" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Cover Image URL (Select sample or paste custom URL)</label>
+                        <input type="url" id="npCoverUrl" class="form-input" value="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80">
+                        <div class="preset-covers">
+                            <img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80" onclick="selectCover(this.src)" class="preset-img">
+                            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80" onclick="selectCover(this.src)" class="preset-img">
+                            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80" onclick="selectCover(this.src)" class="preset-img">
+                            <img src="https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80" onclick="selectCover(this.src)" class="preset-img">
+                        </div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Required Tech Stack (Comma separated)</label>
+                        <input type="text" id="npTechStack" class="form-input" value="Java, Spring Boot, React, Python, AWS" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeNewProjectModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">🚀 Save & Launch Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AI TEAM RECOMMENDER -->
+    <div class="modal-overlay" id="aiModal" style="display: none;">
+        <div class="modal-card large">
+            <div class="modal-header">
+                <h3>🤖 Smart AI Team Recommender & Allocation Engine</h3>
+                <button class="btn-close" onclick="closeAiBuilderModal()">✕</button>
+            </div>
+            <form id="aiTeamForm" onsubmit="handleAiRecommend(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Target Project</label>
+                        <input type="text" id="aiProjectTitle" class="form-input" value="Zomato Express Logistics AI" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Team Size</label>
+                        <input type="number" id="aiTeamSize" class="form-input" value="4" min="2" max="8">
+                    </div>
+                    <div class="form-group full">
+                        <label>Required Tech Stack (Tap chips to select)</label>
+                        <div class="tag-selector" id="techStackTags">
+                            <span class="tag-chip selected" onclick="toggleTag(this)">Java</span>
+                            <span class="tag-chip selected" onclick="toggleTag(this)">Spring Boot</span>
+                            <span class="tag-chip selected" onclick="toggleTag(this)">React</span>
+                            <span class="tag-chip selected" onclick="toggleTag(this)">React Native</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">Python</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">PyTorch</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">AWS</span>
+                            <span class="tag-chip" onclick="toggleTag(this)">Figma</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; justify-content:center; margin-top:10px;">
+                    ✨ Compute AI Favorable Allocations
+                </button>
+            </form>
+
+            <div id="aiOutputResults" style="display: none; margin-top: 16px;">
+                <div class="ai-reasoning-box" id="aiMatchReasoning"></div>
+                <div class="candidate-grid" id="candidateList"></div>
+                <button class="btn-primary" style="width:100%; justify-content:center; margin-top:15px; background:linear-gradient(135deg, var(--accent-emerald), #059669);" onclick="confirmAndDeployTeam()">
+                    🚀 Auto-Assemble & Deploy Team to SQL Database
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REQUEST TO JOIN PROJECT -->
+    <div class="modal-overlay" id="joinProjectModal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🙋 Send Project Join Request</h3>
+                <button class="btn-close" onclick="closeJoinProjectModal()">✕</button>
+            </div>
+            <form id="joinProjectForm" onsubmit="handleSendJoinRequest(event)">
+                <div class="form-group full">
+                    <label>Select Project to Join *</label>
+                    <select id="jpSelectProject" class="form-select" required>
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label>Why do you want to join this project? *</label>
+                    <textarea id="jpMessage" class="form-input" rows="3" placeholder="Explain your relevant skills and interest..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeJoinProjectModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">📨 Submit Join Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: VIRTUAL VIDEO CONFERENCE CALL ROOM -->
+    <div class="modal-overlay" id="videoRoomModal" style="display: none;">
+        <div class="video-room-container">
+            <div class="video-room-header">
+                <div class="room-title">
+                    <span class="live-dot"></span> 📹 Enterprise Video Conference: <strong id="videoRoomName">Daily Engineering Sync</strong>
+                </div>
+                <button class="btn-close" onclick="closeVideoConferenceRoom()">✕</button>
+            </div>
+
+            <!-- Video Grid -->
+            <div class="video-grid-4">
+                <div class="video-feed-card active-speaker">
+                    <div class="video-placeholder host">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aarav" alt="Aarav">
+                    </div>
+                    <div class="video-overlay-tag">👑 Aarav Sharma (Host - Speaking)</div>
+                </div>
+                <div class="video-feed-card">
+                    <div class="video-placeholder">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Priya" alt="Priya">
+                    </div>
+                    <div class="video-overlay-tag">💼 Priya Nair</div>
+                </div>
+                <div class="video-feed-card">
+                    <div class="video-placeholder">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan" alt="Rohan">
+                    </div>
+                    <div class="video-overlay-tag">⚡ Rohan Verma</div>
+                </div>
+                <div class="video-feed-card">
+                    <div class="video-placeholder">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Kavya" alt="Kavya">
+                    </div>
+                    <div class="video-overlay-tag">👩‍💻 Kavya Patel (You)</div>
+                </div>
+            </div>
+
+            <!-- Call Controls Bar -->
+            <div class="video-controls-bar">
+                <button class="v-control-btn" id="btnMuteMic" onclick="toggleMic(this)">🎤 Mute</button>
+                <button class="v-control-btn" id="btnToggleCam" onclick="toggleCam(this)">📷 Stop Video</button>
+                <button class="v-control-btn" id="btnShareScreen" onclick="toggleScreenShare(this)">💻 Share Screen</button>
+                <button class="v-control-btn end-call" onclick="closeVideoConferenceRoom()">🔴 End Call</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRAWER: INTERNAL EMAIL MESSAGES -->
+    <div class="drawer-overlay" id="emailDrawer" style="display: none;">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <h3>✉️ Internal Email Communications</h3>
+                <button class="btn-close" onclick="toggleEmailDrawer()">✕</button>
+            </div>
+            <div class="email-tabs">
+                <button class="email-tab active" onclick="switchEmailTab('inbox')">📥 Inbox</button>
+                <button class="email-tab" onclick="switchEmailTab('sent')">📤 Sent Box</button>
+                <button class="email-tab" onclick="switchEmailTab('compose')">✏️ Compose Email</button>
+            </div>
+
+            <div id="emailInboxTab" class="email-tab-view">
+                <div class="email-list" id="emailInboxList"></div>
+            </div>
+            <div id="emailSentTab" class="email-tab-view" style="display:none;">
+                <div class="email-list" id="emailSentList"></div>
+            </div>
+            <div id="emailComposeTab" class="email-tab-view" style="display:none;">
+                <form id="emailForm" onsubmit="handleSendEmail(event)">
+                    <div class="form-group full">
+                        <label>To (Select Recipient)</label>
+                        <select id="emToEmail" class="form-select" required>
+                            <option value="priya.nair@company.in">Priya Nair (Engineering Manager)</option>
+                            <option value="aarav.sharma@company.in">Aarav Sharma (CEO)</option>
+                            <option value="rohan.verma@company.in">Rohan Verma (Tech Lead)</option>
+                            <option value="kavya.patel@company.in">Kavya Patel (Senior Frontend)</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Subject</label>
+                        <input type="text" id="emSubject" class="form-input" placeholder="e.g. Sprint Update & Allocation Request" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Message Body</label>
+                        <textarea id="emBody" class="form-input" rows="4" placeholder="Write message..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">📤 Send Internal Email</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRAWER: AI COPILOT ASSISTANT -->
+    <div class="drawer-overlay" id="aiCopilotDrawer" style="display: none;">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <h3>✨ AI Project & Workforce Copilot</h3>
+                <button class="btn-close" onclick="toggleAiCopilotDrawer()">✕</button>
+            </div>
+            <div class="copilot-chat-box" id="copilotMessages">
+                <div class="chat-msg ai">
+                    <strong>✨ taskForge AI Assistant:</strong>
+                    <p>Hello! I am your AI Enterprise Assistant. Ask me about workforce bandwidth, available engineers for tech stacks, or project risk analysis!</p>
+                </div>
+            </div>
+            <div class="copilot-input-row">
+                <input type="text" id="copilotInput" class="form-input" placeholder="Ask AI e.g. Who is available for React Native?">
+                <button class="btn-primary" onclick="sendCopilotMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript Scripts -->
     <script src="/js/api.js"></script>
     <script src="/js/app.js"></script>
 </body>

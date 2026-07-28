@@ -17,6 +17,13 @@ public class AttendanceController {
     @Autowired
     private AttendanceService attendanceService;
 
+    @PostMapping("/update-status")
+    public Attendance updateStatus(@RequestBody Map<String, Object> payload) {
+        Long employeeId = Long.valueOf(payload.get("employeeId").toString());
+        String status = payload.getOrDefault("status", "ONSITE").toString();
+        return attendanceService.updateAttendanceStatus(employeeId, status);
+    }
+
     @PostMapping("/clock-in")
     public Attendance clockIn(@RequestBody Map<String, Object> payload) {
         Long employeeId = Long.valueOf(payload.get("employeeId").toString());

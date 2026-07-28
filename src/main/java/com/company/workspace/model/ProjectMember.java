@@ -17,7 +17,7 @@ public class ProjectMember {
     @Column(nullable = false)
     private Long employeeId;
 
-    private String roleInProject; // e.g. "Senior React Native Engineer", "Backend Developer", "UI/UX Designer"
+    private String roleInProject; 
     private LocalDateTime assignedAt;
 
     public ProjectMember() {

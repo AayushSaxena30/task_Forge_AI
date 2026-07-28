@@ -31,6 +31,11 @@ public class ProjectController {
         return projectService.getProjectsByTeamLead(teamLeadId);
     }
 
+    @PostMapping
+    public Project createProject(@RequestBody Project project) {
+        return projectService.saveProject(project);
+    }
+
     @PostMapping("/create-with-team")
     public Project createProjectWithTeam(@RequestBody CreateProjectWithTeamRequest request) {
         return projectService.createProjectWithTeam(request);

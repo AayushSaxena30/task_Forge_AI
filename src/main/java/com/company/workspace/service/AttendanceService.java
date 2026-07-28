@@ -21,7 +21,36 @@ public class AttendanceService {
     @Autowired
     private EmployeeRepository employeeRepository;
 
+    public Attendance updateAttendanceStatus(Long employeeId, String status) {
+        employeeRepository.findById(employeeId).ifPresent(emp -> {
+            emp.setAttendanceStatus(status);
+            employeeRepository.save(emp);
+        });
+
+        LocalDate today = LocalDate.now();
+        Optional<Attendance> existing = attendanceRepository.findByEmployeeIdAndWorkDate(employeeId, today);
+        Attendance att;
+        if (existing.isPresent()) {
+            att = existing.get();
+        } else {
+            att = new Attendance();
+            att.setEmployeeId(employeeId);
+            att.setEmployeeName(employeeRepository.findById(employeeId).map(e -> e.getName()).orElse("Employee"));
+            att.setWorkDate(today);
+            att.setClockInTime(LocalTime.now());
+            att.setLocation("Prestige Tech Park, Bengaluru");
+            att.setHoursWorked(8.0);
+        }
+        att.setStatus(status);
+        return attendanceRepository.save(att);
+    }
+
     public Attendance clockIn(Long employeeId, String location) {
+        employeeRepository.findById(employeeId).ifPresent(emp -> {
+            emp.setAttendanceStatus("ONSITE");
+            employeeRepository.save(emp);
+        });
+
         LocalDate today = LocalDate.now();
         Optional<Attendance> existing = attendanceRepository.findByEmployeeIdAndWorkDate(employeeId, today);
 

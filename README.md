@@ -1,102 +1,144 @@
-# ❖ WorkSpace Enterprise Mobile App (India)
+# ❖ taskForge Enterprise AI Platform
 
-A modern, mobile-first enterprise workspace web application built for Indian tech companies. The app provides tailored, role-specific dashboards for **CEO**, **Project Manager**, **Team Lead**, and **Employees**, featuring an **AI Team Recommendation & Builder Engine**, **Daily Attendance Manager**, and **Task Management**.
-
----
-
-## 🌟 Key Features
-
-### 👑 1. CEO Executive Dashboard
-- High-level enterprise KPIs: Active Projects, Total Portfolio Budget (in INR ₹ Crores), Spend Analysis, Workforce Productivity %, and Daily Attendance Rate.
-- Live SQL portfolio monitor tracking project health status (**ON TRACK**, **AT RISK**, **DELAYED**).
-- Department capacity & headcount metrics (Engineering, AI & Data Science, Mobile & UI/UX, Product).
-
-### 💼 2. Project Manager Dashboard & 🤖 AI Team Builder
-- Managed project progress tracking with budget vs actual spend in ₹ Lakhs.
-- **Smart AI Team Recommendation Engine**:
-  - Input project title, domain, budget, and required tech stack (e.g., `React Native`, `Java`, `Spring Boot`, `Python`, `PyTorch`, `Flutter`, `AWS`, `Figma`).
-  - Real-time AI algorithm scores Indian candidate roster based on **skill match**, **available bandwidth %**, **past ratings**, and **location**.
-  - One-Click **Auto-Assemble & Deploy Team** directly into the persistent SQL Database.
-
-### ⚡ 3. Team Lead Dashboard
-- Active team member roster, sprint completion percentage, blocker & review board.
-- Instant task assignment and code review status workflow.
-
-### 👩‍💻 4. Employee Dashboard & Attendance Manager
-- **Daily Attendance Manager**:
-  - Interactive **Clock In / Clock Out** button with shift stopwatch.
-  - Simulated Geofence location check (*Prestige Tech Park, Bengaluru* / *BKC, Mumbai* / *Cyber Towers, Hyderabad*) & Biometric Verification status.
-  - Leaves balance & shift history logged into the device's SQL Database.
-- **Daily Task Center**:
-  - Interactive Task Kanban (`To Do`, `In Progress`, `Under Review`, `Completed`).
-  - Priority badges and time log stopwatch.
+The **taskForge Enterprise AI Platform** is a full-stack corporate resource, project allocation, and daily attendance platform built with **Java 17, Spring Boot 3.2.5**, persistent **SQL H2 Database with JPA**, and a modern **Dark Glassmorphism HTML5/CSS3/JavaScript (React)** frontend.
 
 ---
 
-## 🛠️ Tech Stack & Database Architecture
+## 🌟 Key Platform Features
 
-- **Backend**: Java 17, Spring Boot 3.2.5 (Spring Web, Spring Data JPA, Validation)
-- **Database**: **Persistent File-Based SQL Database (H2 Disk File)**
-  - Database file location: `./data/workspacedb.mv.db`
-  - All project creations, team assemblies, attendance clock-ins, and task updates persist permanently on disk.
-  - Built-in SQL Console at `http://localhost:8080/h2-console`
-- **Frontend**: Clean HTML5, Modern CSS3 (Glassmorphism, mobile frame preview container), Vanilla JavaScript (ES6+ REST Client).
-- **Dataset**: Indian tech talent roster (names, designations, Indian cities, and budgets in INR ₹).
+### 🔒 1. Mandatory Role Authentication Gateway
+- Secure persona-based login switcher (`CEO`, `Manager`, `Team Lead`, `Employee`).
+- Ensures role isolation across all control centers and executive dashboards.
+
+### 👑 2. Executive CEO Control Center & Click-to-Inspect Modals
+- **🚀 Running Projects Block**: Click to inspect active projects, stages (*Level 2: Active Development*), completion %, remaining timelines, client names (*NPCI*, *Apollo Hospitals*, *Delhivery*), and budgets.
+- **📅 Upcoming Projects Block**: Click to inspect pipeline launches (*EduSpark*, *Zomato Autonomous AI Drone Fleet*), target launch dates, and required tech stacks.
+- **💰 Portfolio Budget Block**: Click for **Budget Distribution & Financial Utilisation Analysis** with visual spend progress bars for each project and domain.
+- **🟢 Onsite Office Attendance Block**: Click to inspect all **15 Onsite Employees** with Name, Designation, Email, Phone Number (`+91 98765 000xx`), Office Location, Avatar, and direct **✉️ Email** & **📞 Call** buttons.
+- **🔵 Work From Home (WFH) Block**: Click to inspect all **8 WFH Employees** with Remote Location, Name, Designation, Email, Phone, and direct Contact buttons.
+- **🟠 On Leave Block**: Click to inspect all **2 On Leave Employees** with Leave Type, Return Timeline, Name, Designation, Email, Phone, and Contact details.
+- **Total Roster Block**: Click to inspect the complete **25-Employee Corporate Directory**.
+
+### 💼 3. Engineering Manager Operations & 🤖 AI Team Recommender
+- Managed projects breakdown with stage level tracking.
+- **Pending Join Request Applications Queue**: One-click **Approve ✓** and **Reject** controls.
+- **Smart AI Team Builder**:
+  - Input project title, required tech stack chips (e.g. *Java, Spring Boot, React, Python, PyTorch*), and team size.
+  - Computes candidate match scores, skills affinity %, performance rating, **Current Assigned Project**, **Expected Availability Date**, and availability status.
+  - One-Click **Auto-Assemble & Deploy Team** directly into the SQL Database.
+
+### ⚡ 4. Team Lead Execution Dashboard
+- Assigned project details, sprint progress velocity metrics, and team member attendance status.
+
+### 👩‍💻 5. Employee Hub & Attendance Logger
+- Complete personal profile card with skill tags and performance ratings (4.6/5.0).
+- **Interactive Attendance Logger**: Toggle daily work mode between **🟢 Onsite Office**, **🔵 WFH**, and **🟠 On Leave**.
+- **Request to Join Project**: Application launcher for joining enterprise AI projects.
+
+### 📹 6. Built-in Enterprise Video Room & Email System
+- HD 4-participant video conferencing call UI with Mute Mic (🎤), Camera Toggle (📷), and Screen Sharing (💻).
+- Internal email communications drawer with Inbox, Sent Box, and Compose Email tabs.
+- Floating **✨ AI Copilot Assistant** for real-time workforce Q&A.
 
 ---
 
-## 🚀 Quick Start Guide
+## 🛠️ Tech Stack & Architecture
 
-### Prerequisites
-- **Java 17** or higher
-- **Maven 3.8+**
+- **Backend**: Java 17, Spring Boot 3.2.5 (Spring Web, Spring Data JPA, H2 Database)
+- **Database**: Persistent SQL Database (`./data/taskforgedb.mv.db`) with Hibernate ORM and idempotent SQL seeding (`data.sql`).
+  - H2 Console available at: `http://localhost:8080/h2-console`
+- **Frontend**: HTML5, Vanilla CSS3 (Custom Glassmorphism Design System), JavaScript ES6+ Async Fetch API.
 
-### 1. Run Application
-Run the following command in the project root directory:
+---
 
+## 🚀 Deployment & Execution Guide
+
+### Option 1: Local Run with Maven
 ```bash
+# Clone repository
+git clone https://github.com/company/taskforge-enterprise-app.git
+cd taskforge-enterprise-app
+
+# Run application using Spring Boot Maven Plugin
 mvn spring-boot:run
 ```
-
-Once started, open your web browser at:
-👉 **`http://localhost:8080`**
-
-### 2. Access Persistent SQL Console
-To run raw SQL queries or inspect tables directly in your browser:
-- Open: **`http://localhost:8080/h2-console`**
-- JDBC URL: `jdbc:h2:file:./data/workspacedb`
-- Username: `sa`
-- Password: `password`
+Access application in browser at: **`http://localhost:8080`**
 
 ---
 
-## 📦 Publishing to GitHub
-
-To launch and publish this repository to your GitHub account:
-
+### Option 2: Build Executable Production JAR
 ```bash
-# 1. Initialize Git repository
-git init
+# Build production executable JAR (skipping unit tests)
+mvn clean package -DskipTests
 
-# 2. Add all files
-git add .
-
-# 3. Create initial commit
-git commit -m "feat: Initial commit of WorkSpace Enterprise Mobile App with Spring Boot, SQL, and AI Team Builder"
-
-# 4. Link to your GitHub repository (replace with your repo URL)
-git remote add origin https://github.com/YOUR_USERNAME/WorkSpace-Enterprise-App.git
-
-# 5. Rename branch to main and push
-git branch -M main
-git push -u origin main
+# Run the generated JAR
+java -jar target/taskforge-1.0.0-SNAPSHOT.jar
 ```
 
 ---
 
-## 🏢 Sample Indian Talent Dataset Included
+### Option 3: Docker Deployment
 
-- **CEO**: Aarav Sharma (*Chief Executive Officer - Bengaluru*)
-- **Manager**: Priya Nair (*Engineering Manager - Bengaluru*)
-- **Team Leads**: Rohan Verma (*Full Stack Lead - Hyderabad*), Ananya Iyer (*Mobile Lead - Gurgaon*), Siddharth Mehta (*AI Lead - Pune*)
-- **Engineers**: Kavya Patel (*React Native*), Arjun Deshmukh (*Java Backend*), Sneha Kulkarni (*Product Designer*), Amitav Roy (*ML Engineer*), Ishita Verma (*DevOps*), Rajesh Malhotra (*QA*)
+#### 1. Build Docker Image
+```bash
+docker build -t taskforge-enterprise-platform:latest .
+```
+
+#### 2. Run Container
+```bash
+docker run -d \
+  --name taskforge_app \
+  -p 8080:8080 \
+  -v $(pwd)/data:/app/data \
+  taskforge-enterprise-platform:latest
+```
+
+---
+
+### Option 4: Docker Compose Orchestration (Recommended for Production)
+```bash
+# Start container with automatic volume persistence & healthchecks
+docker-compose up -d --build
+
+# View container logs
+docker-compose logs -f
+
+# Stop service
+docker-compose down
+```
+
+---
+
+### Option 5: Cloud Deployment (AWS / GCP Cloud Run / Render / Railway)
+
+1. **Google Cloud Run**:
+   ```bash
+   gcloud builds submit --tag gcr.io/YOUR_PROJECT_ID/taskforge-app
+   gcloud run deploy taskforge-app --image gcr.io/YOUR_PROJECT_ID/taskforge-app --platform managed --port 8080
+   ```
+2. **AWS Elastic Beanstalk / App Runner**:
+   - Push the built Docker container image or upload `target/taskforge-1.0.0-SNAPSHOT.jar` to AWS Beanstalk (Java 17 platform).
+3. **Render / Railway**:
+   - Connect GitHub repository and select Dockerfile deployment.
+
+---
+
+## 📡 REST API Endpoint Reference
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `GET /api/dashboard/ceo-stats` | GET | CEO stats summary & 25-employee attendance counts |
+| `GET /api/dashboard/manager-stats/{id}` | GET | Manager teams handled and pending request counts |
+| `GET /api/employees/status/{status}` | GET | Filter employees by status (`ONSITE`, `WORK_FROM_HOME`, `ON_LEAVE`) |
+| `GET /api/projects` | GET | List all active and upcoming projects with client metadata |
+| `POST /api/projects` | POST | Create and launch a new enterprise project |
+| `POST /api/ai/recommend-team` | POST | Compute AI candidate allocations with current projects & availability dates |
+| `POST /api/join-requests` | POST | Submit employee project join request |
+| `PUT /api/join-requests/{id}/status` | PUT | Approve or reject join request |
+| `POST /api/attendance/update-status` | POST | Update employee attendance mode |
+
+---
+
+## 📄 License
+
+Enterprise Commercial License - All Rights Reserved.

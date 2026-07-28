@@ -36,6 +36,40 @@ public class ProjectService {
         return projectRepository.findByTeamLeadId(teamLeadId);
     }
 
+    public Project saveProject(Project project) {
+        if (project.getSpentInRupees() == null) {
+            project.setSpentInRupees(0.0);
+        }
+        if (project.getStatus() == null) {
+            project.setStatus("ON_TRACK");
+        }
+        if (project.getProjectLevel() == null) {
+            project.setProjectLevel("Level 1: Inception & Architecture");
+        }
+        if (project.getIsUpcoming() == null) {
+            project.setIsUpcoming(false);
+        }
+        if (project.getCoverImageUrl() == null || project.getCoverImageUrl().trim().isEmpty()) {
+            project.setCoverImageUrl("https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80");
+        }
+        if (project.getClientName() == null || project.getClientName().trim().isEmpty()) {
+            project.setClientName("Enterprise Partner Client");
+        }
+        if (project.getClientDescription() == null || project.getClientDescription().trim().isEmpty()) {
+            project.setClientDescription("Premier corporate partner driving Digital Transformation initiatives.");
+        }
+        if (project.getCompletionPercentage() == null) {
+            project.setCompletionPercentage(35);
+        }
+        if (project.getDaysRemaining() == null) {
+            project.setDaysRemaining(120);
+        }
+        if (project.getDeadline() == null) {
+            project.setDeadline(LocalDate.now().plusMonths(4));
+        }
+        return projectRepository.save(project);
+    }
+
     public Project createProjectWithTeam(CreateProjectWithTeamRequest req) {
         Project project = new Project();
         project.setTitle(req.getTitle());
@@ -50,6 +84,13 @@ public class ProjectService {
         project.setTeamLeadId(req.getTeamLeadId() != null ? req.getTeamLeadId() : 3L);
         project.setTeamLeadName(employeeRepository.findById(project.getTeamLeadId()).map(e -> e.getName()).orElse("Rohan Verma"));
         project.setDeadline(req.getDeadline() != null ? req.getDeadline() : LocalDate.now().plusMonths(3));
+        project.setCoverImageUrl("https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=800&q=80");
+        project.setProjectLevel("Level 2: Active Development");
+        project.setIsUpcoming(false);
+        project.setClientName("Global Strategic Client");
+        project.setClientDescription("Leading industry enterprise scaling automated digital systems.");
+        project.setCompletionPercentage(25);
+        project.setDaysRemaining(150);
 
         Project savedProject = projectRepository.save(project);
 
@@ -59,8 +100,9 @@ public class ProjectService {
                     ProjectMember member = new ProjectMember(savedProject.getId(), emp.getId(), emp.getDesignation());
                     projectMemberRepository.save(member);
 
-                    // Reduce employee bandwidth by 25% for assignment
-                    int newBandwidth = Math.max(10, emp.getBandwidth() - 25);
+                    emp.setCurrentProjectId(savedProject.getId());
+                    emp.setCurrentProjectTitle(savedProject.getTitle());
+                    int newBandwidth = Math.max(10, (emp.getBandwidth() != null ? emp.getBandwidth() : 80) - 25);
                     emp.setBandwidth(newBandwidth);
                     employeeRepository.save(emp);
                 });

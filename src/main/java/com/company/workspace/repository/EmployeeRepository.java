@@ -11,4 +11,5 @@ import java.util.List;
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findByRole(Role role);
     List<Employee> findByDepartment(String department);
+    List<Employee> findByAttendanceStatus(String attendanceStatus);
 }
