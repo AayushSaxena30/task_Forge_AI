@@ -118,8 +118,26 @@ docker-compose down
    ```
 2. **AWS Elastic Beanstalk / App Runner**:
    - Push the built Docker container image or upload `target/taskforge-1.0.0-SNAPSHOT.jar` to AWS Beanstalk (Java 17 platform).
-3. **Render / Railway**:
-   - Connect GitHub repository and select Dockerfile deployment.
+3. **Render Deployment (Recommended)**:
+
+   #### Method A: Render Blueprint (Automatic 1-Click Setup)
+   1. Push this repository to **GitHub** or **GitLab**.
+   2. Log in to [Render Dashboard](https://dashboard.render.com/).
+   3. Click **New +** -> **Blueprint**.
+   4. Connect your repository. Render will automatically detect `render.yaml` and configure the Web Service with Docker runtime, health checks, and environment variables.
+   5. Click **Apply**. Render will build the Docker container and deploy your live Spring Boot backend.
+
+   #### Method B: Manual Web Service Setup
+   1. On Render Dashboard, click **New +** -> **Web Service**.
+   2. Select **Build and deploy from a Git repository** and connect your repository.
+   3. Set Environment to **Docker**.
+   4. Set Dockerfile Path to `./Dockerfile`.
+   5. Add Environment Variables under **Advanced**:
+      - `SPRING_PROFILES_ACTIVE` = `prod`
+      - `PORT` = `8080`
+      - `SPRING_JPA_HIBERNATE_DDL_AUTO` = `update`
+   6. Set Health Check Path to `/api/dashboard/ceo-stats`.
+   7. Click **Create Web Service**.
 
 ---
 
