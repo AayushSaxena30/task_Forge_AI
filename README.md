@@ -1,6 +1,6 @@
 # ❖ taskForge Enterprise AI Platform
 
-The **taskForge Enterprise AI Platform** is a full-stack corporate resource, project allocation, and daily attendance platform built with **Java 17, Spring Boot 3.2.5**, persistent **SQL H2 Database with JPA**, and a modern **Dark Glassmorphism HTML5/CSS3/JavaScript (React)** frontend.
+The **taskForge Enterprise AI Platform** is a full-stack corporate resource, project allocation, and daily attendance platform built with **Java 17, Spring Boot 3.2.5**, persistent **MySQL Database with JPA**, **Project Lombok**, **Spring Security**, and a modern **Dark Glassmorphism HTML5/CSS3/JavaScript (React)** frontend.
 
 ---
 
@@ -44,9 +44,8 @@ The **taskForge Enterprise AI Platform** is a full-stack corporate resource, pro
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Backend**: Java 17, Spring Boot 3.2.5 (Spring Web, Spring Data JPA, H2 Database)
-- **Database**: Persistent SQL Database (`./data/taskforgedb.mv.db`) with Hibernate ORM and idempotent SQL seeding (`data.sql`).
-  - H2 Console available at: `http://localhost:8080/h2-console`
+- **Backend**: Java 17, Spring Boot 3.2.5 (Spring Web, Spring Data JPA, Spring Security, Project Lombok)
+- **Database**: Persistent MySQL Database (`taskforgedb`) with Hibernate ORM and idempotent SQL seeding (`data.sql`).
 - **Frontend**: HTML5, Vanilla CSS3 (Custom Glassmorphism Design System), JavaScript ES6+ Async Fetch API.
 
 ---

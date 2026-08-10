@@ -18,12 +18,11 @@ COPY --from=builder /app/target/*.jar app.jar
 
 ENV PORT=8080 \
     SPRING_PROFILES_ACTIVE=prod \
-    SPRING_JPA_HIBERNATE_DDL_AUTO=update \
-    SPRING_DATASOURCE_URL=jdbc:h2:file:./data/taskforgedb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
+    SPRING_JPA_HIBERNATE_DDL_AUTO=update
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://localhost:${PORT:-8080}/api/dashboard/ceo-stats || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://localhost:${PORT:-8080}/api/employees || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

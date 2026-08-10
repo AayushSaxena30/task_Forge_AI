@@ -1,10 +1,16 @@
 package com.company.workspace.model;
 
 import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "notifications")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Notification {
 
     @Id
@@ -21,13 +27,11 @@ public class Notification {
 
     private String type; 
 
-    private Boolean isRead;
-    private LocalDateTime createdAt;
-
-    public Notification() {
-        this.createdAt = LocalDateTime.now();
-        this.isRead = false;
-    }
+    @Builder.Default
+    private Boolean isRead = false;
+    
+    @Builder.Default
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     public Notification(Long employeeId, String title, String message, String type) {
         this.employeeId = employeeId;
@@ -38,24 +42,13 @@ public class Notification {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
-
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
-    public String getMessage() { return message; }
-    public void setMessage(String message) { this.message = message; }
-
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
-
-    public Boolean getIsRead() { return isRead; }
-    public void setIsRead(Boolean isRead) { this.isRead = isRead; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    @PrePersist
+    public void prePersist() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.isRead == null) {
+            this.isRead = false;
+        }
+    }
 }

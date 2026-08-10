@@ -1,10 +1,16 @@
 package com.company.workspace.model;
 
 import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "project_members")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class ProjectMember {
 
     @Id
@@ -18,11 +24,9 @@ public class ProjectMember {
     private Long employeeId;
 
     private String roleInProject; 
-    private LocalDateTime assignedAt;
-
-    public ProjectMember() {
-        this.assignedAt = LocalDateTime.now();
-    }
+    
+    @Builder.Default
+    private LocalDateTime assignedAt = LocalDateTime.now();
 
     public ProjectMember(Long projectId, Long employeeId, String roleInProject) {
         this.projectId = projectId;
@@ -31,18 +35,10 @@ public class ProjectMember {
         this.assignedAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Long getProjectId() { return projectId; }
-    public void setProjectId(Long projectId) { this.projectId = projectId; }
-
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
-
-    public String getRoleInProject() { return roleInProject; }
-    public void setRoleInProject(String roleInProject) { this.roleInProject = roleInProject; }
-
-    public LocalDateTime getAssignedAt() { return assignedAt; }
-    public void setAssignedAt(LocalDateTime assignedAt) { this.assignedAt = assignedAt; }
+    @PrePersist
+    public void prePersist() {
+        if (this.assignedAt == null) {
+            this.assignedAt = LocalDateTime.now();
+        }
+    }
 }

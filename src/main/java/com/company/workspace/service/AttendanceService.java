@@ -38,7 +38,7 @@ public class AttendanceService {
             att.setEmployeeName(employeeRepository.findById(employeeId).map(e -> e.getName()).orElse("Employee"));
             att.setWorkDate(today);
             att.setClockInTime(LocalTime.now());
-            att.setLocation("Prestige Tech Park, Bengaluru");
+            att.setLocation("Lucknow Tech Park, UP");
             att.setHoursWorked(8.0);
         }
         att.setStatus(status);
@@ -69,7 +69,7 @@ public class AttendanceService {
         attendance.setEmployeeName(employeeRepository.findById(employeeId).map(e -> e.getName()).orElse("Employee"));
         attendance.setWorkDate(today);
         attendance.setClockInTime(LocalTime.now());
-        attendance.setLocation(location != null ? location : "Prestige Tech Park, Bengaluru");
+        attendance.setLocation(location != null ? location : "Lucknow Tech Park, UP");
         attendance.setStatus("CLOCKED_IN");
         attendance.setHoursWorked(0.0);
 

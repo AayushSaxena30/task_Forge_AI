@@ -1,11 +1,17 @@
 package com.company.workspace.model;
 
 import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
 @Table(name = "attendance_records")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Attendance {
 
     @Id
@@ -18,55 +24,26 @@ public class Attendance {
     private String employeeName;
 
     @Column(nullable = false)
-    private LocalDate workDate;
+    @Builder.Default
+    private LocalDate workDate = LocalDate.now();
 
     private LocalTime clockInTime;
     private LocalTime clockOutTime;
 
-    private String location; 
-    private String status; 
+    private String location; // e.g., "Lucknow Tech Park, UP"
+    
+    @Builder.Default
+    private String status = "CLOCKED_IN"; 
+    
     private Double hoursWorked;
 
-    public Attendance() {
-        this.workDate = LocalDate.now();
-        this.status = "CLOCKED_IN";
+    @PrePersist
+    public void prePersist() {
+        if (this.workDate == null) {
+            this.workDate = LocalDate.now();
+        }
+        if (this.status == null) {
+            this.status = "CLOCKED_IN";
+        }
     }
-
-    public Attendance(Long employeeId, String employeeName, LocalDate workDate, LocalTime clockInTime, LocalTime clockOutTime, String location, String status, Double hoursWorked) {
-        this.employeeId = employeeId;
-        this.employeeName = employeeName;
-        this.workDate = workDate;
-        this.clockInTime = clockInTime;
-        this.clockOutTime = clockOutTime;
-        this.location = location;
-        this.status = status;
-        this.hoursWorked = hoursWorked;
-    }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
-
-    public String getEmployeeName() { return employeeName; }
-    public void setEmployeeName(String employeeName) { this.employeeName = employeeName; }
-
-    public LocalDate getWorkDate() { return workDate; }
-    public void setWorkDate(LocalDate workDate) { this.workDate = workDate; }
-
-    public LocalTime getClockInTime() { return clockInTime; }
-    public void setClockInTime(LocalTime clockInTime) { this.clockInTime = clockInTime; }
-
-    public LocalTime getClockOutTime() { return clockOutTime; }
-    public void setClockOutTime(LocalTime clockOutTime) { this.clockOutTime = clockOutTime; }
-
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public Double getHoursWorked() { return hoursWorked; }
-    public void setHoursWorked(Double hoursWorked) { this.hoursWorked = hoursWorked; }
 }

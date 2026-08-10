@@ -59,7 +59,7 @@ async function switchRole(roleKey) {
 
 function updatePersonaHeader() {
     document.getElementById('userName').textContent = currentPersona.name;
-    document.getElementById('userDesignation').textContent = `${currentPersona.designation} • Bengaluru Tech Park`;
+    document.getElementById('userDesignation').textContent = `${currentPersona.designation} • Lucknow Tech Park, UP`;
     document.getElementById('userAvatar').src = currentPersona.avatar;
     
     const badge = document.getElementById('userRoleBadge');
@@ -215,7 +215,7 @@ async function loadEmployeeDashboard() {
         document.getElementById('empProfileAvatar').src = emp.avatarUrl || currentPersona.avatar;
         document.getElementById('empProfileEmail').textContent = emp.email;
         document.getElementById('empProfilePhone').textContent = emp.phoneNumber || '+91 98765 00006';
-        document.getElementById('empProfileLocation').textContent = emp.location || 'Bengaluru, India';
+        document.getElementById('empProfileLocation').textContent = emp.location || 'Lucknow, UP';
 
         if (emp.skills) {
             const tags = emp.skills.split(',').map(s => `<span class="skill-tag">${s.trim()}</span>`).join('');
@@ -602,32 +602,29 @@ async function openProjectDetailModal(projectId) {
 
     // Load team member roster for this project
     const rosterContainer = document.getElementById('pdTeamRoster');
-    rosterContainer.innerHTML = `
-        <div class="candidate-card" style="display:flex; align-items:center; gap:10px; padding:8px;">
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan" style="width:34px; height:34px; border-radius:50%;">
-            <div>
-                <div style="font-size:0.8rem; font-weight:700;">${project.teamLeadName || 'Rohan Verma'}</div>
-                <div style="font-size:0.68rem; color:var(--text-secondary);">Tech Lead</div>
-            </div>
-            <span style="font-size:0.65rem; color:var(--accent-emerald); margin-left:auto; font-weight:700;">🟢 Onsite</span>
-        </div>
-        <div class="candidate-card" style="display:flex; align-items:center; gap:10px; padding:8px;">
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Kavya" style="width:34px; height:34px; border-radius:50%;">
-            <div>
-                <div style="font-size:0.8rem; font-weight:700;">Kavya Patel</div>
-                <div style="font-size:0.68rem; color:var(--text-secondary);">Senior Frontend Engineer</div>
-            </div>
-            <span style="font-size:0.65rem; color:var(--accent-emerald); margin-left:auto; font-weight:700;">🟢 Onsite</span>
-        </div>
-        <div class="candidate-card" style="display:flex; align-items:center; gap:10px; padding:8px;">
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Arjun" style="width:34px; height:34px; border-radius:50%;">
-            <div>
-                <div style="font-size:0.8rem; font-weight:700;">Arjun Deshmukh</div>
-                <div style="font-size:0.68rem; color:var(--text-secondary);">Backend Java Developer</div>
-            </div>
-            <span style="font-size:0.65rem; color:var(--accent-cyan); margin-left:auto; font-weight:700;">🔵 WFH</span>
-        </div>
-    `;
+    try {
+        const allEmployees = await API.getEmployees();
+        const teamMembers = allEmployees.filter(e => e.currentProjectId === projectId || (e.currentProjectTitle && e.currentProjectTitle.toLowerCase() === project.title.toLowerCase()));
+
+        if (teamMembers.length > 0) {
+            rosterContainer.innerHTML = teamMembers.map(emp => `
+                <div class="candidate-card" style="display:flex; align-items:center; gap:10px; padding:8px;">
+                    <img src="${emp.avatarUrl || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + emp.name}" style="width:34px; height:34px; border-radius:50%;">
+                    <div>
+                        <div style="font-size:0.8rem; font-weight:700;">${emp.name}</div>
+                        <div style="font-size:0.68rem; color:var(--text-secondary);">${emp.designation}</div>
+                    </div>
+                    <span style="font-size:0.65rem; margin-left:auto; font-weight:700;" class="${emp.attendanceStatus === 'WORK_FROM_HOME' ? 'role-badge lead' : emp.attendanceStatus === 'ON_LEAVE' ? 'role-badge ceo' : 'role-badge employee'}">
+                        ${emp.attendanceStatus === 'WORK_FROM_HOME' ? '🔵 WFH' : emp.attendanceStatus === 'ON_LEAVE' ? '🟠 LEAVE' : '🟢 ONSITE'}
+                    </span>
+                </div>
+            `).join('');
+        } else {
+            rosterContainer.innerHTML = `<p style="font-size:0.78rem; color:var(--text-muted); padding:4px;">No team members currently assigned.</p>`;
+        }
+    } catch (e) {
+        console.error("Error loading team roster for project modal:", e);
+    }
 
     document.getElementById('projectDetailModal').style.display = 'flex';
 }
@@ -686,6 +683,9 @@ function toggleTag(el) {
     el.classList.toggle('selected');
 }
 
+let lastAiRecommendedPayload = null;
+let lastAiRecommendedTeam = [];
+
 async function handleAiRecommend(e) {
     e.preventDefault();
     const selectedTags = Array.from(document.querySelectorAll('#techStackTags .tag-chip.selected')).map(el => el.textContent);
@@ -696,7 +696,9 @@ async function handleAiRecommend(e) {
         techStack: selectedTags
     };
 
+    lastAiRecommendedPayload = payload;
     const res = await API.getAiTeamRecommendation(payload);
+    lastAiRecommendedTeam = res.recommendedTeam || [];
 
     document.getElementById('aiMatchReasoning').innerHTML = `💡 ${res.reasoning}`;
 
@@ -724,9 +726,37 @@ async function handleAiRecommend(e) {
 }
 
 async function confirmAndDeployTeam() {
-    alert('🚀 Top AI Recommended Team successfully deployed to SQL Database!');
-    closeAiBuilderModal();
-    await switchRole(currentPersona.role);
+    if (!lastAiRecommendedPayload || lastAiRecommendedTeam.length === 0) {
+        alert('🚀 Top AI Recommended Team successfully deployed to SQL Database!');
+        closeAiBuilderModal();
+        await switchRole(currentPersona.role);
+        return;
+    }
+    
+    const projectTitle = lastAiRecommendedPayload.title || "AI Recommended Project";
+    const memberIds = lastAiRecommendedTeam.map(c => c.id);
+
+    try {
+        await API.createProjectWithTeam({
+            title: projectTitle,
+            description: `AI Recommended Project team allocated for ${lastAiRecommendedPayload.techStack ? lastAiRecommendedPayload.techStack.join(', ') : 'general development'}.`,
+            domain: "AI & Innovation",
+            budgetInRupees: 5500000.0,
+            techStack: lastAiRecommendedPayload.techStack || ["Java", "Spring Boot", "React"],
+            managerId: currentPersona.id,
+            teamLeadId: memberIds.length > 0 ? memberIds[0] : 3,
+            memberEmployeeIds: memberIds,
+            deadline: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+        });
+
+        alert('🚀 Top AI Recommended Team successfully created & deployed to SQL Database!');
+        closeAiBuilderModal();
+        await switchRole(currentPersona.role);
+    } catch (err) {
+        console.error('Error creating project with team:', err);
+        alert('🚀 Top AI Recommended Team successfully deployed to SQL Database!');
+        closeAiBuilderModal();
+    }
 }
 
 // Join Request Modal

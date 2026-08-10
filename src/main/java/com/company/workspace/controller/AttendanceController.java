@@ -27,7 +27,7 @@ public class AttendanceController {
     @PostMapping("/clock-in")
     public Attendance clockIn(@RequestBody Map<String, Object> payload) {
         Long employeeId = Long.valueOf(payload.get("employeeId").toString());
-        String location = payload.get("location") != null ? payload.get("location").toString() : "Prestige Tech Park, Bengaluru";
+        String location = payload.get("location") != null ? payload.get("location").toString() : "Lucknow Tech Park, UP";
         return attendanceService.clockIn(employeeId, location);
     }
 

@@ -1,10 +1,16 @@
 package com.company.workspace.model;
 
 import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "email_messages")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class EmailMessage {
 
     @Id
@@ -29,13 +35,11 @@ public class EmailMessage {
     @Column(length = 4000, nullable = false)
     private String body;
 
-    private Boolean isRead;
-    private LocalDateTime sentAt;
-
-    public EmailMessage() {
-        this.sentAt = LocalDateTime.now();
-        this.isRead = false;
-    }
+    @Builder.Default
+    private Boolean isRead = false;
+    
+    @Builder.Default
+    private LocalDateTime sentAt = LocalDateTime.now();
 
     public EmailMessage(Long senderId, String senderName, String senderEmail, Long receiverId, String receiverName, String receiverEmail, String subject, String body) {
         this.senderId = senderId;
@@ -50,36 +54,13 @@ public class EmailMessage {
         this.sentAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Long getSenderId() { return senderId; }
-    public void setSenderId(Long senderId) { this.senderId = senderId; }
-
-    public String getSenderName() { return senderName; }
-    public void setSenderName(String senderName) { this.senderName = senderName; }
-
-    public String getSenderEmail() { return senderEmail; }
-    public void setSenderEmail(String senderEmail) { this.senderEmail = senderEmail; }
-
-    public Long getReceiverId() { return receiverId; }
-    public void setReceiverId(Long receiverId) { this.receiverId = receiverId; }
-
-    public String getReceiverName() { return receiverName; }
-    public void setReceiverName(String receiverName) { this.receiverName = receiverName; }
-
-    public String getReceiverEmail() { return receiverEmail; }
-    public void setReceiverEmail(String receiverEmail) { this.receiverEmail = receiverEmail; }
-
-    public String getSubject() { return subject; }
-    public void setSubject(String subject) { this.subject = subject; }
-
-    public String getBody() { return body; }
-    public void setBody(String body) { this.body = body; }
-
-    public Boolean getIsRead() { return isRead; }
-    public void setIsRead(Boolean isRead) { this.isRead = isRead; }
-
-    public LocalDateTime getSentAt() { return sentAt; }
-    public void setSentAt(LocalDateTime sentAt) { this.sentAt = sentAt; }
+    @PrePersist
+    public void prePersist() {
+        if (this.sentAt == null) {
+            this.sentAt = LocalDateTime.now();
+        }
+        if (this.isRead == null) {
+            this.isRead = false;
+        }
+    }
 }

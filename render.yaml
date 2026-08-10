@@ -1,17 +1,21 @@
 services:
   - type: web
     name: taskforge-backend
-    runtime: docker
-    dockerfilePath: Dockerfile
+    env: docker
+    dockerfilePath: ./Dockerfile
+    region: singapore
     plan: free
-    region: oregon
+    branch: master
     envVars:
-      - key: PORT
-        value: 8080
       - key: SPRING_PROFILES_ACTIVE
         value: prod
-      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
-        value: update
-      - key: SPRING_DATASOURCE_URL
-        value: jdbc:h2:file:./data/taskforgedb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
-    healthCheckPath: /api/dashboard/ceo-stats
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "3306"
+      - key: MYSQL_DB
+        value: taskforgedb
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
