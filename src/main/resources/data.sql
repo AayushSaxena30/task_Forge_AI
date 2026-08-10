@@ -1,7 +1,7 @@
--- SQL Data Seeding Script with INSERT IGNORE INTO for idempotent initialization
+-- SQL Data Seeding Script compatible with MySQL and H2
 
--- Insert/Merge Expanded Corporate Talent Roster (25 Employees) with Phone Numbers, Current Projects, Availability Dates & Attendance Status
-INSERT IGNORE INTO employees (id, name, email, role, department, designation, skills, bandwidth, rating, location, phone_number, current_project_id, current_project_title, available_from, attendance_status, avatar_url, created_at) VALUES
+-- Insert Expanded Corporate Talent Roster (25 Employees) with Phone Numbers, Current Projects, Availability Dates & Attendance Status
+INSERT INTO employees (id, name, email, role, department, designation, skills, bandwidth, rating, location, phone_number, current_project_id, current_project_title, available_from, attendance_status, avatar_url, created_at) VALUES
 (1, 'Aarav Sharma', 'aarav.sharma@company.in', 'CEO', 'Executive', 'Chief Executive Officer', 'Enterprise Strategy, Leadership, FinTech, Scaling', 100, 4.9, 'Lucknow, UP', '+91 98765 00001', 1, 'BharatPay Neo Banking App', 'Immediate', 'ONSITE', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Aarav', CURRENT_TIMESTAMP),
 (2, 'Priya Nair', 'priya.nair@company.in', 'MANAGER', 'Engineering', 'Engineering Manager', 'Agile, System Architecture, Java, Spring Boot, AWS', 80, 4.8, 'Lucknow, UP', '+91 98765 00002', 1, 'BharatPay Neo Banking App', 'Immediate', 'ONSITE', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Priya', CURRENT_TIMESTAMP),
 (3, 'Rohan Verma', 'rohan.verma@company.in', 'TEAM_LEAD', 'Engineering', 'Full Stack Tech Lead', 'Java, Spring Boot, React, Node.js, Docker, Kubernetes', 75, 4.7, 'Lucknow, UP', '+91 98765 00003', 1, 'BharatPay Neo Banking App', 'Immediate', 'ONSITE', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan', CURRENT_TIMESTAMP),
@@ -28,16 +28,16 @@ INSERT IGNORE INTO employees (id, name, email, role, department, designation, sk
 (24, 'Nikhil Kulkarni', 'nikhil.kulkarni@company.in', 'EMPLOYEE', 'Engineering', 'Performance QA Engineer', 'JMeter, Gatling, k6, Load Testing, Java, Spring Boot', 95, 4.7, 'Lucknow, UP', '+91 98765 00024', 2, 'SwasthYA AI Telehealth Platform', 'Immediate', 'ONSITE', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Nikhil', CURRENT_TIMESTAMP),
 (25, 'Meera Deshpande', 'meera.deshpande@company.in', 'EMPLOYEE', 'Engineering', 'Frontend React Developer', 'React, Next.js, Redux Toolkit, TailwindCSS, TypeScript', 90, 4.8, 'Lucknow, UP', '+91 98765 00025', 4, 'EduSpark Smart Classroom', 'Immediate', 'WORK_FROM_HOME', 'https://api.dicebear.com/7.x/avataaars/svg?seed=Meera', CURRENT_TIMESTAMP);
 
--- Insert/Merge Active & Upcoming Enterprise Projects with Client Names, Client Descriptions, Completion %, and Days Remaining
-INSERT IGNORE INTO projects (id, title, description, domain, budget_in_rupees, spent_in_rupees, status, tech_stack, manager_id, manager_name, team_lead_id, team_lead_name, cover_image_url, project_level, is_upcoming, client_name, client_description, completion_percentage, days_remaining, deadline, created_at) VALUES
-(1, 'BharatPay Neo Banking App', 'Next-gen enterprise UPI and merchant credit settlement mobile application.', 'FinTech', 8500000.0, 3200000.0, 'ON_TRACK', 'React Native, Java, Spring Boot, PostgreSQL, AWS', 2, 'Priya Nair', 3, 'Rohan Verma', 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80', 'Level 2: Active Development', false, 'NPCI - National Payments Corporation of India', 'India premier umbrella organization for operating retail payments and settlement systems across 1.4 billion citizens.', 68, 120, DATE_ADD(CURRENT_DATE(), INTERVAL 4 MONTH), CURRENT_TIMESTAMP),
-(2, 'SwasthYA AI Telehealth Platform', 'AI-powered clinical triage, patient diagnostics and doctor tele-consultation mobile app.', 'HealthTech', 4500000.0, 2100000.0, 'ON_TRACK', 'Flutter, Python, PyTorch, Fast API, MongoDB', 2, 'Priya Nair', 5, 'Siddharth Mehta', 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80', 'Level 3: Testing & QA', false, 'Apollo Hospitals Enterprise Health', 'Asia-Pacific largest integrated healthcare conglomerate operating 73 hospitals and 5000+ digital clinics.', 82, 45, DATE_ADD(CURRENT_DATE(), INTERVAL 2 MONTH), CURRENT_TIMESTAMP),
-(3, 'LogiFleet India Real-Time Tracking', 'Pan-India supply chain vehicle tracking & automated route optimization suite.', 'Logistics', 3200000.0, 2900000.0, 'AT_RISK', 'React Native, Node.js, Redis, Google Maps API', 2, 'Priya Nair', 4, 'Ananya Iyer', 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80', 'Level 2: Active Development', false, 'Delhivery Logistics India Ltd', 'India largest fully integrated logistics and supply chain services provider operating across 18,500 pin codes.', 45, 30, DATE_ADD(CURRENT_DATE(), INTERVAL 1 MONTH), CURRENT_TIMESTAMP),
-(4, 'EduSpark Smart Classroom', 'Interactive mobile learning & AI homework grader for K-12 education.', 'EdTech', 2800000.0, 1100000.0, 'ON_TRACK', 'React, Spring Boot, MySQL, WebSockets', 2, 'Priya Nair', 3, 'Rohan Verma', 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80', 'Level 1: Inception & Architecture', true, 'BYJU - Think & Learn Pvt Ltd', 'Leading ed-tech company providing personalized learning programs for school students across India and international markets.', 20, 180, DATE_ADD(CURRENT_DATE(), INTERVAL 6 MONTH), CURRENT_TIMESTAMP),
-(5, 'Zomato Express Autonomous Logistics AI', 'AI drone delivery navigation & route planning platform.', 'Logistics & AI', 9500000.0, 0.0, 'ON_TRACK', 'Python, PyTorch, C++, ROS2, AWS IoT', 2, 'Priya Nair', 5, 'Siddharth Mehta', 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80', 'Level 1: Inception & Architecture', true, 'Zomato Ltd India', 'India leading hyper-local food ordering, quick-commerce, and restaurant delivery technology platform.', 10, 240, DATE_ADD(CURRENT_DATE(), INTERVAL 8 MONTH), CURRENT_TIMESTAMP);
+-- Insert Active & Upcoming Enterprise Projects with Client Names, Client Descriptions, Completion %, and Days Remaining
+INSERT INTO projects (id, title, description, domain, budget_in_rupees, spent_in_rupees, status, tech_stack, manager_id, manager_name, team_lead_id, team_lead_name, cover_image_url, project_level, is_upcoming, client_name, client_description, completion_percentage, days_remaining, deadline, created_at) VALUES
+(1, 'BharatPay Neo Banking App', 'Next-gen enterprise UPI and merchant credit settlement mobile application.', 'FinTech', 8500000.0, 3200000.0, 'ON_TRACK', 'React Native, Java, Spring Boot, PostgreSQL, AWS', 2, 'Priya Nair', 3, 'Rohan Verma', 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80', 'Level 2: Active Development', false, 'NPCI - National Payments Corporation of India', 'India premier umbrella organization for operating retail payments and settlement systems across 1.4 billion citizens.', 68, 120, '2026-12-31', CURRENT_TIMESTAMP),
+(2, 'SwasthYA AI Telehealth Platform', 'AI-powered clinical triage, patient diagnostics and doctor tele-consultation mobile app.', 'HealthTech', 4500000.0, 2100000.0, 'ON_TRACK', 'Flutter, Python, PyTorch, Fast API, MongoDB', 2, 'Priya Nair', 5, 'Siddharth Mehta', 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80', 'Level 3: Testing & QA', false, 'Apollo Hospitals Enterprise Health', 'Asia-Pacific largest integrated healthcare conglomerate operating 73 hospitals and 5000+ digital clinics.', 82, 45, '2026-10-31', CURRENT_TIMESTAMP),
+(3, 'LogiFleet India Real-Time Tracking', 'Pan-India supply chain vehicle tracking & automated route optimization suite.', 'Logistics', 3200000.0, 2900000.0, 'AT_RISK', 'React Native, Node.js, Redis, Google Maps API', 2, 'Priya Nair', 4, 'Ananya Iyer', 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80', 'Level 2: Active Development', false, 'Delhivery Logistics India Ltd', 'India largest fully integrated logistics and supply chain services provider operating across 18,500 pin codes.', 45, 30, '2026-09-30', CURRENT_TIMESTAMP),
+(4, 'EduSpark Smart Classroom', 'Interactive mobile learning & AI homework grader for K-12 education.', 'EdTech', 2800000.0, 1100000.0, 'ON_TRACK', 'React, Spring Boot, MySQL, WebSockets', 2, 'Priya Nair', 3, 'Rohan Verma', 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80', 'Level 1: Inception & Architecture', true, 'BYJU - Think & Learn Pvt Ltd', 'Leading ed-tech company providing personalized learning programs for school students across India and international markets.', 20, 180, '2027-02-28', CURRENT_TIMESTAMP),
+(5, 'Zomato Express Autonomous Logistics AI', 'AI drone delivery navigation & route planning platform.', 'Logistics & AI', 9500000.0, 0.0, 'ON_TRACK', 'Python, PyTorch, C++, ROS2, AWS IoT', 2, 'Priya Nair', 5, 'Siddharth Mehta', 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80', 'Level 1: Inception & Architecture', true, 'Zomato Ltd India', 'India leading hyper-local food ordering, quick-commerce, and restaurant delivery technology platform.', 10, 240, '2027-04-30', CURRENT_TIMESTAMP);
 
--- Insert/Merge Project Members
-INSERT IGNORE INTO project_members (id, project_id, employee_id, role_in_project, assigned_at) VALUES
+-- Insert Project Members
+INSERT INTO project_members (id, project_id, employee_id, role_in_project, assigned_at) VALUES
 (1, 1, 3, 'Tech Lead', CURRENT_TIMESTAMP),
 (2, 1, 6, 'Senior Frontend Engineer', CURRENT_TIMESTAMP),
 (3, 1, 7, 'Backend Developer', CURRENT_TIMESTAMP),
@@ -62,16 +62,16 @@ INSERT IGNORE INTO project_members (id, project_id, employee_id, role_in_project
 (22, 5, 20, 'IoT Engineer', CURRENT_TIMESTAMP),
 (23, 5, 23, 'Computer Vision Engineer', CURRENT_TIMESTAMP);
 
--- Insert/Merge Initial Daily Tasks
-INSERT IGNORE INTO tasks (id, title, description, project_id, project_title, assignee_id, assignee_name, priority, status, estimated_hours, spent_hours, due_date, created_at) VALUES
+-- Insert Initial Daily Tasks
+INSERT INTO tasks (id, title, description, project_id, project_title, assignee_id, assignee_name, priority, status, estimated_hours, spent_hours, due_date, created_at) VALUES
 (1, 'Integrate UPI AutoPay Gateway', 'Implement NPCI compliant UPI recurring payment SDK in React Native app.', 1, 'BharatPay Neo Banking App', 6, 'Kavya Patel', 'HIGH', 'IN_PROGRESS', 8.0, 4.5, CURRENT_DATE(), CURRENT_TIMESTAMP),
 (2, 'Spring Boot OAuth2 Security Layer', 'Configure Spring Security 6 with JWT token refresh and biometric auth API.', 1, 'BharatPay Neo Banking App', 7, 'Arjun Deshmukh', 'HIGH', 'COMPLETED', 6.0, 6.0, CURRENT_DATE(), CURRENT_TIMESTAMP),
 (3, 'Figma Mobile UI System V2', 'Redesign transaction flow with dark mode support and micro-interactions.', 1, 'BharatPay Neo Banking App', 8, 'Sneha Kulkarni', 'MEDIUM', 'UNDER_REVIEW', 10.0, 8.0, CURRENT_DATE(), CURRENT_TIMESTAMP),
 (4, 'Optimize Medical NLP Model', 'Fine-tune BioBERT for symptom extraction with lower inference latency.', 2, 'SwasthYA AI Telehealth Platform', 9, 'Amitav Roy', 'HIGH', 'IN_PROGRESS', 12.0, 5.0, CURRENT_DATE(), CURRENT_TIMESTAMP),
-(5, 'Deploy Kubernetes Monitoring', 'Set up Prometheus & Grafana alerts for server CPU & Memory spikes.', 3, 'LogiFleet India Real-Time Tracking', 10, 'Ishita Verma', 'MEDIUM', 'TO_DO', 5.0, 0.0, DATE_ADD(CURRENT_DATE(), INTERVAL 1 DAY), CURRENT_TIMESTAMP);
+(5, 'Deploy Kubernetes Monitoring', 'Set up Prometheus & Grafana alerts for server CPU & Memory spikes.', 3, 'LogiFleet India Real-Time Tracking', 10, 'Ishita Verma', 'MEDIUM', 'TO_DO', 5.0, 0.0, '2026-08-11', CURRENT_TIMESTAMP);
 
--- Insert/Merge Today Attendance Logs for 25 Employees
-INSERT IGNORE INTO attendance_records (id, employee_id, employee_name, work_date, clock_in_time, clock_out_time, location, status, hours_worked) VALUES
+-- Insert Today Attendance Logs for 25 Employees
+INSERT INTO attendance_records (id, employee_id, employee_name, work_date, clock_in_time, clock_out_time, location, status, hours_worked) VALUES
 (1, 6, 'Kavya Patel', CURRENT_DATE(), '09:15:00', NULL, 'Lucknow Tech Park, UP', 'ONSITE', 4.5),
 (2, 7, 'Arjun Deshmukh', CURRENT_DATE(), '09:00:00', NULL, 'Lucknow Tech Park, UP', 'WORK_FROM_HOME', 5.0),
 (3, 8, 'Sneha Kulkarni', CURRENT_DATE(), '09:30:00', NULL, 'Lucknow Tech Park, UP', 'ONSITE', 4.2),
@@ -92,18 +92,18 @@ INSERT IGNORE INTO attendance_records (id, employee_id, employee_name, work_date
 (18, 24, 'Nikhil Kulkarni', CURRENT_DATE(), '09:15:00', NULL, 'Lucknow Tech Park, UP', 'ONSITE', 4.5),
 (19, 25, 'Meera Deshpande', CURRENT_DATE(), '09:30:00', NULL, 'Lucknow Tech Park, UP', 'WORK_FROM_HOME', 4.1);
 
--- Insert/Merge Initial Sample Join Requests
-INSERT IGNORE INTO project_join_requests (id, project_id, project_title, employee_id, employee_name, employee_designation, message, status, requested_at) VALUES
+-- Insert Sample Join Requests
+INSERT INTO project_join_requests (id, project_id, project_title, employee_id, employee_name, employee_designation, message, status, requested_at) VALUES
 (1, 2, 'SwasthYA AI Telehealth Platform', 6, 'Kavya Patel', 'Senior Frontend Engineer', 'I would love to contribute my React & UI expertise to the mobile telehealth frontend module.', 'PENDING', CURRENT_TIMESTAMP),
 (2, 3, 'LogiFleet India Real-Time Tracking', 7, 'Arjun Deshmukh', 'Backend Java Developer', 'Interested in building high-throughput Redis caching for real-time location tracking.', 'PENDING', CURRENT_TIMESTAMP),
 (3, 5, 'Zomato Express Autonomous Logistics AI', 14, 'Aditya Saxena', 'Full Stack Developer', 'Eager to build real-time tele-operation dashboard for autonomous drone fleet.', 'PENDING', CURRENT_TIMESTAMP);
 
--- Insert/Merge Sample Email Messages
-INSERT IGNORE INTO email_messages (id, sender_id, sender_name, sender_email, receiver_id, receiver_name, receiver_email, subject, body, is_read, sent_at) VALUES
+-- Insert Sample Email Messages
+INSERT INTO email_messages (id, sender_id, sender_name, sender_email, receiver_id, receiver_name, receiver_email, subject, body, is_read, sent_at) VALUES
 (1, 1, 'Aarav Sharma (CEO)', 'aarav.sharma@company.in', 2, 'Priya Nair (Manager)', 'priya.nair@company.in', 'Q3 Project Portfolio Review & AI Allocations', 'Hi Priya, Please review the Q3 budget allocations for BharatPay Neo Banking and SwasthYA Telehealth. Use the AI Team Recommender for the upcoming Autonomous Logistics project.', false, CURRENT_TIMESTAMP),
 (2, 2, 'Priya Nair (Manager)', 'priya.nair@company.in', 6, 'Kavya Patel (Employee)', 'kavya.patel@company.in', 'Great progress on UPI AutoPay Gateway', 'Hi Kavya, Outstanding work on the React Native AutoPay SDK integration. The CEO was very impressed with the sprint demo.', true, CURRENT_TIMESTAMP);
 
--- Insert/Merge Sample Notifications
-INSERT IGNORE INTO notifications (id, employee_id, title, message, type, is_read, created_at) VALUES
+-- Insert Sample Notifications
+INSERT INTO notifications (id, employee_id, title, message, type, is_read, created_at) VALUES
 (1, 6, 'Project Assignment Updated', 'You have been assigned to BharatPay Neo Banking App sprint 4.', 'PROJECT_ASSIGN', false, CURRENT_TIMESTAMP),
 (2, 6, 'Video Standup Invitation', 'Engineering Manager Priya Nair invited you to the Daily Sync.', 'VIDEO_INVITE', false, CURRENT_TIMESTAMP);
